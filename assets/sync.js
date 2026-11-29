@@ -19,6 +19,10 @@ const CFG={
   //  "lww"     = whole value, newest edit wins
   keys:{"mktg6110_site_v1":"history","mktg6110_prep_v1":"lww","oidd6110_learn_v1":"history","oidd6140_v1":"lww"}};
 const SK="jw_sync", MK="jw_meta";
+// offline support: register the site-wide service worker (sw.js at the site root)
+try{if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>{navigator.serviceWorker.register(BASE_SW()+"sw.js").catch(()=>{});});}}catch(e){}
+function BASE_SW(){const sc=document.querySelector('script[src*="assets/sync.js"]');return sc?sc.src.replace(/assets\/sync\.js.*$/,""):"/";}
+
 const script=document.currentScript;const BASE=(script&&script.src)?script.src.replace(/assets\/sync\.js.*$/,""):"/";
 const _get=Storage.prototype.getItem, _set=Storage.prototype.setItem, _rm=Storage.prototype.removeItem;
 const LSget=k=>_get.call(localStorage,k);

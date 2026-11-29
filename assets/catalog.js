@@ -77,7 +77,8 @@ window.CATALOG = {
             { icon: "🚀", title: "Innovation Command Center", href: "dashboard/", desc: "Checklist with every deadline, link and step; full-screen Mon–Thu focus mode (Next → Next); idea workspace with triggers and 50-word counter; pitch builder with timers; canvases; reading digests; AI copilot that can change the dashboard. Saved online.", primary: true },
             { icon: "🎯", title: "Focus mode", href: "dashboard/#focus", desc: "One task at a time, full screen, tiny steps to tick." },
             { icon: "💡", title: "Ideas (Opportunity Generation I & II)", href: "dashboard/#ideas", desc: "Write ideas, track the 10 ideas / 5 triggers rules, copy for Canvas, star top 5 for IdeaSpark." },
-            { icon: "📚", title: "Readings, digested", href: "dashboard/#read", desc: "30-second versions of every reading by day." }
+            { icon: "📚", title: "Readings, digested", href: "dashboard/#read", desc: "Every reading as a 1–2 page version with a “remember these” box; full-screen reader with mark-as-read." },
+            { icon: "📕", title: "Color Reading Pack (PDF)", href: "pdfs/OIDD6140_Reading_Pack.pdf", desc: "All 37 readings, about 2 pages each, color-coded by day, with contents. Download and read anywhere.", extra: [{ label: "🎧 NotebookLM Part 1", href: "pdfs/NotebookLM_Part1_Days1-2.pdf" }, { label: "🎧 NotebookLM Part 2", href: "pdfs/NotebookLM_Part2_Days3-4.pdf" }, { label: "🎧 All in one", href: "pdfs/NotebookLM_All_Readings.pdf" }] }
           ]
         },
         {
