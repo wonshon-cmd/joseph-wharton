@@ -67,6 +67,20 @@ window.CATALOG = {
           ]
         },
         {
+          code: "OIDD 6140",
+          slug: "oidd-6140",
+          title: "Innovation: New Business Models",
+          prof: "Prof. Serguei Netessine",
+          color: "#e8590c",
+          status: "Block week Mon 11/30 – Thu 12/3 · 1 min late = 0",
+          items: [
+            { icon: "🚀", title: "Innovation Command Center", href: "dashboard/", desc: "Checklist with every deadline, link and step; full-screen Mon–Thu focus mode (Next → Next); idea workspace with triggers and 50-word counter; pitch builder with timers; canvases; reading digests; AI copilot that can change the dashboard. Saved online.", primary: true },
+            { icon: "🎯", title: "Focus mode", href: "dashboard/#focus", desc: "One task at a time, full screen, tiny steps to tick." },
+            { icon: "💡", title: "Ideas (Opportunity Generation I & II)", href: "dashboard/#ideas", desc: "Write ideas, track the 10 ideas / 5 triggers rules, copy for Canvas, star top 5 for IdeaSpark." },
+            { icon: "📚", title: "Readings, digested", href: "dashboard/#read", desc: "30-second versions of every reading by day." }
+          ]
+        },
+        {
           code: "STAT 6130",
           slug: "stat-6130",
           title: "Basic Business Statistics",
