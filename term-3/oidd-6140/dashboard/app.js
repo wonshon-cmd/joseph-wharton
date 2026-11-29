@@ -100,8 +100,19 @@ function pCanvas(){nav("canvas");const r=ueCalc();const iv=S.canvas.interviews||
 function canvasText(k){const v=S.canvas[k]||{};const F={vpc:VPC,bmc:BMC,test:TEST}[k];if(k==="interviews"){return "INTERVIEW GUIDE\n"+((S.canvas.guide||{}).q||GUIDE_DEFAULT)+"\n\nINTERVIEWS\n"+(S.canvas.interviews||[]).map((x,i)=>`${i+1}. ${x.who} [${x.ai?"AI persona: hypothesis only":"REAL interview"}]\n${x.notes}`).join("\n\n");}
   return F.map(f=>`${f[1]}:\n${v[f[0]]||""}`).join("\n\n");}
 /* ---------- readings ---------- */
-function pRead(){nav("read");APP.innerHTML=`<h1>📚 Readings, digested</h1><p class="sub">All “fun readings” are optional. Required: course policies. Each card = the 30-second version + link.</p>
-  ${IN.days.filter(d=>d.id!=="sun").map(d=>`<h2 style="color:${d.color}">${d.name}</h2>${IN.readings.filter(r=>r.day===d.id).map(r=>`<div class="card"><b>${esc(r.title)}</b> <a class="btn small ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Open ↗</a><ul style="margin:6px 0 0;padding-left:20px">${r.tl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}`).join("")}`;}
+function longFor(r){return (IN.long||[]).find(l=>l.match===r.title);}
+function pRead(){nav("read");const sub=(location.hash.split("/")[1]);if(sub!=null&&sub!==""){return pReadOne(+sub);}
+  const rd=S.readDone||{};const n=IN.readings.length,dn=IN.readings.filter(r=>rd[r.title]).length;
+  APP.innerHTML=`<h1>📚 Readings, digested</h1><p class="sub">All “fun readings” are optional (only the policies are required). Tap <b>📖 Read</b> for a 1–2 page version with a “remember these” box, big comfortable text, one reading at a time. ${dn}/${n} read.</p>
+  ${IN.days.filter(d=>d.id!=="sun").map(d=>`<h2 style="color:${d.color}">${d.name}</h2>${IN.readings.map((r,i)=>({r,i})).filter(o=>o.r.day===d.id).map(({r,i})=>{const L=longFor(r);return `<div class="card" style="${rd[r.title]?"opacity:.65":""}"><div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap"><b style="flex:1;min-width:220px">${rd[r.title]?"✅ ":""}${esc(r.title)}</b>${L?`<a class="btn small teal" href="#read/${i}">📖 Read (${L.minutes||6} min)</a>`:""}<a class="btn small ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Original ↗</a></div><ul style="margin:6px 0 0;padding-left:20px;font-size:15.5px">${r.tl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;}).join("")}`).join("")}`;}
+function pReadOne(i){const r=IN.readings[i];if(!r){location.hash="#read";return;}const L=longFor(r);const rd=S.readDone||{};
+  const prev=i>0?i-1:null,next=i<IN.readings.length-1?i+1:null;
+  APP.innerHTML=`<div class="reader"><p><a href="#read">← All readings</a></p><span class="pill">${esc(dayName(r.day))}</span>${L&&L.minutes?`<span class="pill">⏱ ${L.minutes} min</span>`:""}${L&&L.source?`<span class="pill ${/general knowledge/i.test(L.source)?"ungraded":"done"}">${esc(L.source)}</span>`:""}
+  <h1 style="font-size:32px">${esc(r.title)}</h1>
+  ${L?`<div class="callout ok" style="font-size:19px"><b>🧠 Remember these</b><ol style="margin:6px 0 0;padding-left:24px">${L.remember.map(x=>`<li style="margin:6px 0">${x}</li>`).join("")}</ol></div>
+  ${L.sections.map((sec,k)=>`<h2><span style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;align-items:center;justify-content:center;font-size:16px;margin-right:8px">${k+1}</span>${esc(sec.h)}</h2><div class="rtext">${sec.html}</div>`).join("")}
+  ${L.apply?`<div class="callout tip" style="font-size:18px"><b>👉 Use it in class this week</b>${L.apply}</div>`:""}`:`<ul>${r.tl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="sub">Long version coming soon.</p>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:24px 0"><button class="btn big ${rd[r.title]?"ghost":"green"}" data-readdone="${i}">${rd[r.title]?"↩ Mark unread":"✅ Mark as read"}</button>${prev!=null?`<a class="btn big ghost" href="#read/${prev}">← Previous</a>`:""}${next!=null?`<a class="btn big" href="#read/${next}">Next reading →</a>`:""}<a class="btn big ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Original ↗</a></div></div>`;}
 /* ---------- focus mode ---------- */
 const F=document.getElementById("focus");let FD=null,FI=0,ftimer=null,fleft=0;
 function focusCards(day){const ts=tasks().filter(t=>t.day===day).sort((a,b)=>(isDone(a)-isDone(b))||((dueDate(a)||9e15)-(dueDate(b)||9e15)));const d=IN.days.find(x=>x.id===day);
@@ -167,10 +178,11 @@ APP.addEventListener("click",e=>{const b=e.target.closest("button,[data-focusday
   if(d.timer){const secs=+d.timer,disp=APP.querySelector(`[data-tdisp="${secs}"]`);clearInterval(timers[secs]);let l=secs;disp.textContent=fmtT(l);disp.style.color="";timers[secs]=setInterval(()=>{l--;disp.textContent=l>0?fmtT(l):"⏹ TIME";disp.style.color=l<=10?"#c0392b":"";if(l<=0)clearInterval(timers[secs]);},1000);}
   if(b.id==="iv_add"){const who=document.getElementById("iv_who").value.trim(),notes=document.getElementById("iv_notes").value.trim();if(!who&&!notes)return;S.canvas.interviews=S.canvas.interviews||[];S.canvas.interviews.push({who,notes,ai:!!document.getElementById("iv_ai").value,ts:Date.now()});save();route();}
   if(d.deliv!=null){S.canvas.interviews.splice(+d.deliv,1);save();route();}
-  if(d.copycv)copy(canvasText(d.copycv),b);});
+  if(d.copycv)copy(canvasText(d.copycv),b);
+  if(d.readdone!=null){const r=IN.readings[+d.readdone];S.readDone=S.readDone||{};if(S.readDone[r.title])delete S.readDone[r.title];else S.readDone[r.title]=Date.now();save();route();}});
 document.getElementById("tabs").addEventListener("click",e=>{const a=e.target.closest("[data-focus]");if(a){e.preventDefault();const t=tasks().filter(x=>!isDone(x)&&x.due).sort((a,b)=>dueDate(a)-dueDate(b))[0];openFocus(t?t.day:"sun");}});
 /* ---------- router ---------- */
-function route(){const h=(location.hash||"#home").slice(1);({home:pHome,days:pDays,ideas:pIdeas,pitch:pPitch,canvas:pCanvas,read:pRead}[h]||pHome)();}
+function route(){const h=(location.hash||"#home").slice(1).split("/")[0];({home:pHome,days:pDays,ideas:pIdeas,pitch:pPitch,canvas:pCanvas,read:pRead}[h]||pHome)();}
 window.addEventListener("hashchange",()=>{scrollTo(0,0);route();});
 window.addEventListener("jw-sync-updated",()=>{S=load();if(!F.classList.contains("on")&&!APP.contains(document.activeElement)||document.activeElement===document.body)route();});
 setInterval(()=>{const n=load();if((n.updated||0)>(S.updated||0)){S=n;if(!(document.activeElement&&document.activeElement.matches("textarea,input")))route();}},5000);
