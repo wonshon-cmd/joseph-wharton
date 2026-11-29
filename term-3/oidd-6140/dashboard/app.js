@@ -13,14 +13,15 @@ function save(){S.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(S))
 window.addEventListener("storage",e=>{if(e.key===KEY){S=load();route();}});
 const tasks=()=>IN.tasks.concat(S.custom);
 const dueDate=t=>t.due?new Date(t.due):null;
-function fmtDue(t){const d=dueDate(t);if(!d)return"";return d.toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});}
+function fmtDue(t){const d=dueDate(t);if(!d)return"";const loc=d.toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  let pt="";try{const p=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles"});const l=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(p!==l)pt=" ("+p+" PT class time)";}catch(e){}return loc+pt;}
 function left(d){const ms=d-Date.now();if(ms<0)return"past due";const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h>=48?Math.floor(h/24)+" days":h>0?h+"h "+m+"m":m+" min";}
-function isDone(t){return !!S.done[t.id];}
+function isDone(t){return !!S.done[t.id]||!!t.submitted;}
 function toggle(id,v){if(v)S.done[id]=Date.now();else delete S.done[id];save();}
 /* ---------- task rendering ---------- */
 function taskHTML(t,opts={}){const d=dueDate(t),soon=d&&!isDone(t)&&d-Date.now()<36*3600000&&d>Date.now();
-  return `<div class="task ${t.kind} ${isDone(t)?"isdone":""}" id="task-${t.id}"><input type="checkbox" data-t="${t.id}" ${isDone(t)?"checked":""} aria-label="done">
-  <div style="flex:1;min-width:0"><div class="ttl">${esc(t.title)}</div>
+  return `<div class="task ${t.kind} ${isDone(t)?"isdone":""}" id="task-${t.id}"><input type="checkbox" data-t="${t.id}" ${isDone(t)?"checked":""} ${t.submitted?"disabled":""} aria-label="done">
+  <div style="flex:1;min-width:0"><div class="ttl">${esc(t.title)}</div>${t.submitted?`<div class="pill done">✅ ${esc(t.submitted)}</div>`:""}
   <div>${t.pts?`<span class="pill pts">${t.pts} pts</span>`:""}<span class="pill ${t.kind}">${t.kind}</span>${d?`<span class="pill ${soon?"soon":""}">⏰ ${fmtDue(t)}${!isDone(t)?" · "+left(d):""}</span>`:""}${t.link?` <a class="btn small ghost" href="${esc(t.link)}" target="_blank" rel="noopener">Open on Canvas ↗</a>`:""}</div>
   ${opts.compact?"":`<details class="more" ${opts.open?"open":""}><summary>Why it matters · steps · my notes</summary>${t.why?`<p>${t.why}</p>`:""}${(t.steps||[]).length?`<ol>${t.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`:""}<label class="f">My notes</label><textarea data-note="${t.id}" placeholder="Anything to remember…">${esc(S.notes[t.id]||"")}</textarea>${t.custom?`<button class="btn small ghost" data-deltask="${t.id}">Delete this task</button>`:""}</details>`}</div></div>`;}
 /* ---------- pages ---------- */
@@ -40,7 +41,7 @@ function pHome(){nav("home");const all=tasks();const graded=all.filter(t=>t.kind
   <div class="card"><b>Quick links</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn small ghost" href="${IN.canvas}" target="_blank" rel="noopener">Canvas course ↗</a><a class="btn small ghost" href="${IN.canvas}/modules" target="_blank" rel="noopener">Modules ↗</a><a class="btn small ghost" href="${IN.canvas}/modules/items/38697265" target="_blank" rel="noopener">IdeaSpark ↗</a><button class="btn small" id="ics">📅 Add all deadlines to my calendar</button></div></div>`;
   startCD(next);}
 let cdTimer=null;function startCD(t){clearInterval(cdTimer);if(!t)return;cdTimer=setInterval(()=>{const el=document.getElementById("cd");if(!el){clearInterval(cdTimer);return;}el.textContent=left(dueDate(t));},30000);}
-function pDays(){nav("days");APP.innerHTML=`<h1>✅ Checklist by day</h1><p class="sub">Red = graded (points, hard deadline). Purple = ungraded. Blue = prep. Gold = class. Tap a task for steps and notes. Everything saves online.</p>
+function pDays(){nav("days");APP.innerHTML=`<h1>✅ Checklist by day</h1><div class="callout info">🕐 ${IN.tzNote}</div><p class="sub">Red = graded (points, hard deadline). Purple = ungraded. Blue = prep. Gold = class. Tap a task for steps and notes. Everything saves online.</p>
   ${IN.days.map(d=>{const ts=tasks().filter(t=>t.day===d.id).sort((a,b)=>(dueDate(a)||9e15)-(dueDate(b)||9e15));return `<h2 style="color:${d.color}">${d.name} · ${esc(d.title)} <button class="btn small" style="background:${d.color}" data-focusday="${d.id}">🎯 Focus</button></h2>${ts.map(t=>taskHTML(t)).join("")}
   <label class="f">📝 Notes for ${d.name}</label><textarea data-daynote="${d.id}" placeholder="Triggers the professor mentioned, people to interview, team info…">${esc(S.dayNotes[d.id]||"")}</textarea>`;}).join("")}
   <div class="card"><b>➕ Add your own task</b><div class="two"><div><label class="f">Title</label><input type="text" id="nt_title"></div><div><label class="f">Day</label><select id="nt_day">${IN.days.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></div><div><label class="f">Due (optional)</label><input type="text" id="nt_due" placeholder="2026-12-01T18:00"></div><div><label class="f">Link (optional)</label><input type="text" id="nt_link"></div></div><p><button class="btn" id="nt_add">Add task</button></p></div>`;}
@@ -106,7 +107,8 @@ function openFocus(day){FD=day;FI=0;F.classList.add("on");if(F.requestFullscreen
 function closeFocus(){F.classList.remove("on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});clearInterval(ftimer);route();}
 function renderFocus(){const cards=focusCards(FD);FI=Math.max(0,Math.min(FI,cards.length-1));const c=cards[FI];let body="";
   if(c.intro){const left_=c.ts.filter(t=>!isDone(t));body=`<div style="font-size:15px;font-weight:800;color:#9fb3c8">${esc(c.d.name)}</div><h2>${esc(c.d.title)}</h2><p class="why">${left_.length} of ${c.ts.length} things left · ${left_.filter(t=>t.kind==="graded").reduce((a,t)=>a+(t.pts||0),0)} points on the line. One card at a time. You've got this. 💪</p>
-    ${c.ts.map(t=>`<div class="step ${isDone(t)?"ok":""}" style="cursor:default"><span class="box">${isDone(t)?"✓":""}</span><span>${esc(t.title)}${t.due?` <small style="color:#9fb3c8">· ${fmtDue(t)}</small>`:""}</span></div>`).join("")}`;}
+    <p style="color:#9fb3c8;font-size:15px;margin:0 0 6px">Tap ☐ to check off · tap a title to open its card · ↗ opens the link</p>
+    ${c.ts.map((t,k)=>`<div class="step ${isDone(t)?"ok":""}" style="cursor:default;align-items:center"><span class="box" data-fcheck="${t.id}" style="cursor:pointer" title="check off">${isDone(t)?"✓":""}</span><span data-fgo="${k+1}" style="flex:1;cursor:pointer">${esc(t.title)}${t.due?` <small style="color:#9fb3c8">· ${fmtDue(t)}</small>`:""}</span>${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener" class="btn small ghost" style="text-decoration:none">↗ Open</a>`:""}</div>`).join("")}`;}
   else if(c.end){const all=c.ts.every(isDone);body=`<h2>${all?"🎉 Day complete!":"Almost there"}</h2><p class="why">${all?"Everything for this day is checked off. Take a real break.":"Some cards are still open. Go back, or come back later. Progress is saved."}</p>`;}
   else{const t=c.t,st=(S.steps[t.id]||{});body=`<div style="display:flex;gap:6px;flex-wrap:wrap">${t.pts?`<span class="pill pts">${t.pts} pts</span>`:""}<span class="pill ${t.kind}">${t.kind}</span>${t.due?`<span class="pill">⏰ ${fmtDue(t)} · ${left(dueDate(t))}</span>`:""}</div><h2>${esc(t.title)}</h2>${t.why?`<p class="why">${t.why}</p>`:""}
     ${(t.steps||[]).map((s,k)=>`<div class="step ${st[k]?"ok":""}" data-fstep="${k}"><span class="box">${st[k]?"✓":k+1}</span><span>${s}</span></div>`).join("")}
@@ -116,7 +118,9 @@ function renderFocus(){const cards=focusCards(FD);FI=Math.max(0,Math.min(FI,card
   <div class="fcard"><div class="fin">${body}</div></div>
   <div class="fnav"><button class="btn big ghost" data-fx="back" ${FI===0?"disabled":""}>← Back</button>${c.t?`<button class="btn big green" data-fx="done">${isDone(c.t)?"↩ Undo done":"✅ Done → Next"}</button>`:""}<button class="btn big" data-fx="next" ${FI===cards.length-1?"disabled":""}>Next →</button></div>`;}
 const fmtT=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-F.addEventListener("click",e=>{const st=e.target.closest("[data-fstep]");if(st){const c=focusCards(FD)[FI];const k=+st.dataset.fstep;S.steps[c.t.id]=S.steps[c.t.id]||{};S.steps[c.t.id][k]=!S.steps[c.t.id][k];save();renderFocus();return;}
+F.addEventListener("click",e=>{const fc=e.target.closest("[data-fcheck]");if(fc){const t=tasks().find(x=>x.id===fc.dataset.fcheck);if(t&&!t.submitted){toggle(t.id,!isDone(t));renderFocus();}return;}
+  const fg=e.target.closest("[data-fgo]");if(fg){FI=+fg.dataset.fgo;renderFocus();return;}
+  const st=e.target.closest("[data-fstep]");if(st){const c=focusCards(FD)[FI];const k=+st.dataset.fstep;S.steps[c.t.id]=S.steps[c.t.id]||{};S.steps[c.t.id][k]=!S.steps[c.t.id][k];save();renderFocus();return;}
   const b=e.target.closest("[data-fx]");if(!b)return;const x=b.dataset.fx;const c=focusCards(FD)[FI];
   if(x==="close")closeFocus();if(x==="next"){FI++;renderFocus();}if(x==="back"){FI--;renderFocus();}
   if(x==="done"){const was=isDone(c.t);toggle(c.t.id,!was);if(!was)FI++;renderFocus();}
