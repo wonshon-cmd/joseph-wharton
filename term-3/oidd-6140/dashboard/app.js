@@ -7,11 +7,14 @@ const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- state ---------- */
 function load(){let s;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}s=s||{};
-  s.done=s.done||{};s.notes=s.notes||{};s.dayNotes=s.dayNotes||{};s.custom=s.custom||[];s.ideas=s.ideas||[];s.pitch=s.pitch||{};s.canvas=s.canvas||{};s.chat=s.chat||[];s.steps=s.steps||{};return s;}
+  s.done=s.done||{};s.notes=s.notes||{};s.dayNotes=s.dayNotes||{};s.custom=s.custom||[];s.ideas=s.ideas||[];s.pitch=s.pitch||{};s.canvas=s.canvas||{};s.chat=s.chat||[];s.steps=s.steps||{};s.moved=s.moved||{};return s;}
 let S=load();
 function save(){S.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(S));}
 window.addEventListener("storage",e=>{if(e.key===KEY){S=load();route();}});
-const tasks=()=>IN.tasks.concat(S.custom);
+const DAYIDS=["sun","mon","tue","wed","thu"];
+const tasks=()=>IN.tasks.concat(S.custom).map(t=>S.moved&&S.moved[t.id]&&S.moved[t.id]!==t.day?Object.assign({},t,{day:S.moved[t.id],movedFrom:t.day}):t);
+function moveTask(id,day){S.moved=S.moved||{};const orig=IN.tasks.concat(S.custom).find(x=>x.id===id);if(!orig)return;if(day===orig.day)delete S.moved[id];else S.moved[id]=day;save();}
+const dayName=id=>(IN.days.find(d=>d.id===id)||{}).name||id;
 const dueDate=t=>t.due?new Date(t.due):null;
 function fmtDue(t){const d=dueDate(t);if(!d)return"";const loc=d.toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   let pt="";try{const p=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles"});const l=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(p!==l)pt=" ("+p+" PT class time)";}catch(e){}return loc+pt;}
@@ -22,7 +25,7 @@ function toggle(id,v){if(v)S.done[id]=Date.now();else delete S.done[id];save();}
 function taskHTML(t,opts={}){const d=dueDate(t),soon=d&&!isDone(t)&&d-Date.now()<36*3600000&&d>Date.now();
   return `<div class="task ${t.kind} ${isDone(t)?"isdone":""}" id="task-${t.id}"><input type="checkbox" data-t="${t.id}" ${isDone(t)?"checked":""} ${t.submitted?"disabled":""} aria-label="done">
   <div style="flex:1;min-width:0"><div class="ttl">${esc(t.title)}</div>${t.submitted?`<div class="pill done">✅ ${esc(t.submitted)}</div>`:""}
-  <div>${t.pts?`<span class="pill pts">${t.pts} pts</span>`:""}<span class="pill ${t.kind}">${t.kind}</span>${d?`<span class="pill ${soon?"soon":""}">⏰ ${fmtDue(t)}${!isDone(t)?" · "+left(d):""}</span>`:""}${t.link?` <a class="btn small ghost" href="${esc(t.link)}" target="_blank" rel="noopener">${/canvas\.upenn/.test(t.link)?"Open on Canvas ↗":"Open link ↗"}</a>`:""}</div>
+  <div>${t.pts?`<span class="pill pts">${t.pts} pts</span>`:""}<span class="pill ${t.kind}">${t.kind}</span>${t.movedFrom?`<span class="pill" style="background:#fff3cd;color:#8a5a00">⏭ moved from ${esc(dayName(t.movedFrom))}</span>`:""}${d?`<span class="pill ${soon?"soon":""}">⏰ ${fmtDue(t)}${!isDone(t)?" · "+left(d):""}</span>`:""}${!isDone(t)?` <select data-move="${t.id}" style="width:auto;padding:3px 6px;font-size:13px;font-weight:700"><option value="">⏭ Do later…</option>${DAYIDS.filter(x=>x!==t.day).map(x=>`<option value="${x}">Move to ${esc(dayName(x))}</option>`).join("")}${t.movedFrom?`<option value="${t.movedFrom}">↩ Back to ${esc(dayName(t.movedFrom))}</option>`:""}</select>`:""}${t.link?` <a class="btn small ghost" href="${esc(t.link)}" target="_blank" rel="noopener">${/canvas\.upenn/.test(t.link)?"Open on Canvas ↗":"Open link ↗"}</a>`:""}</div>
   ${opts.compact?"":`<details class="more" ${opts.open?"open":""}><summary>Why it matters · steps · my notes</summary>${t.why?`<p>${t.why}</p>`:""}${(t.steps||[]).length?`<ol>${t.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`:""}<label class="f">My notes</label><textarea data-note="${t.id}" placeholder="Anything to remember…">${esc(S.notes[t.id]||"")}</textarea>${t.custom?`<button class="btn small ghost" data-deltask="${t.id}">Delete this task</button>`:""}</details>`}</div></div>`;}
 /* ---------- pages ---------- */
 function nav(on){document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+on));}
@@ -116,13 +119,14 @@ function renderFocus(){const cards=focusCards(FD);FI=Math.max(0,Math.min(FI,card
   const prog=(cards.filter(x=>x.t&&isDone(x.t)).length)/(Math.max(1,cards.length-2))*100;
   F.innerHTML=`<div class="fbar"><b>🎯 ${esc(IN.days.find(x=>x.id===FD).name)}</b><div class="prog"><div style="width:${prog}%"></div></div><span class="timer" id="ftime">${fleft?fmtT(fleft):""}</span><button class="btn small ghost" data-fx="timer">⏱ 25-min focus</button><button class="btn small ghost" data-fx="close">✕ Exit</button></div>
   <div class="fcard"><div class="fin">${body}</div></div>
-  <div class="fnav"><button class="btn big ghost" data-fx="back" ${FI===0?"disabled":""}>← Back</button>${c.t?`<button class="btn big green" data-fx="done">${isDone(c.t)?"↩ Undo done":"✅ Done → Next"}</button>`:""}<button class="btn big" data-fx="next" ${FI===cards.length-1?"disabled":""}>Next →</button></div>`;}
+  <div class="fnav"><button class="btn big ghost" data-fx="back" ${FI===0?"disabled":""}>← Back</button>${c.t&&!isDone(c.t)&&FD!=="thu"?`<button class="btn big ghost" data-fx="later">⏭ Do later (${esc(dayName(DAYIDS[DAYIDS.indexOf(FD)+1]))})</button>`:""}${c.t?`<button class="btn big green" data-fx="done">${isDone(c.t)?"↩ Undo done":"✅ Done → Next"}</button>`:""}<button class="btn big" data-fx="next" ${FI===cards.length-1?"disabled":""}>Next →</button></div>`;}
 const fmtT=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 F.addEventListener("click",e=>{const fc=e.target.closest("[data-fcheck]");if(fc){const t=tasks().find(x=>x.id===fc.dataset.fcheck);if(t&&!t.submitted){toggle(t.id,!isDone(t));renderFocus();}return;}
   const fg=e.target.closest("[data-fgo]");if(fg){FI=+fg.dataset.fgo;renderFocus();return;}
   const st=e.target.closest("[data-fstep]");if(st){const c=focusCards(FD)[FI];const k=+st.dataset.fstep;S.steps[c.t.id]=S.steps[c.t.id]||{};S.steps[c.t.id][k]=!S.steps[c.t.id][k];save();renderFocus();return;}
   const b=e.target.closest("[data-fx]");if(!b)return;const x=b.dataset.fx;const c=focusCards(FD)[FI];
   if(x==="close")closeFocus();if(x==="next"){FI++;renderFocus();}if(x==="back"){FI--;renderFocus();}
+  if(x==="later"){moveTask(c.t.id,DAYIDS[DAYIDS.indexOf(FD)+1]);renderFocus();return;}
   if(x==="done"){const was=isDone(c.t);toggle(c.t.id,!was);if(!was)FI++;renderFocus();}
   if(x==="timer"){clearInterval(ftimer);fleft=25*60;ftimer=setInterval(()=>{fleft--;const el=document.getElementById("ftime");if(el)el.textContent=fmtT(fleft);if(fleft<=0){clearInterval(ftimer);fleft=0;if(el)el.textContent="⏰ break time!";}},1000);renderFocus();}});
 document.addEventListener("keydown",e=>{if(!F.classList.contains("on"))return;if(e.target.matches("textarea,input"))return;if(e.key==="ArrowRight"){FI++;renderFocus();}if(e.key==="ArrowLeft"){FI--;renderFocus();}if(e.key==="Escape")closeFocus();});
@@ -135,7 +139,7 @@ function ics(){const p=n=>String(n).padStart(2,"0");const dt=d=>d.getFullYear()+
 async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}if(btn){const o=btn.textContent;btn.textContent="✅ Copied";setTimeout(()=>btn.textContent=o,1400);}}
 /* ---------- events ---------- */
 let timers={};
-APP.addEventListener("change",e=>{const el=e.target;if(el.dataset.t){toggle(el.dataset.t,el.checked);route();}});
+APP.addEventListener("change",e=>{const el=e.target;if(el.dataset.t){toggle(el.dataset.t,el.checked);route();}if(el.dataset.move&&el.value){moveTask(el.dataset.move,el.value);route();}});
 APP.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.note!=null){S.notes[el.dataset.note]=el.value;save();}
   if(el.dataset.daynote!=null){S.dayNotes[el.dataset.daynote]=el.value;save();}
@@ -177,7 +181,7 @@ const MODEL="claude-opus-5-5";
 const TOOLS=[
  {name:"get_dashboard",description:"Read the current dashboard: all tasks (id, day, title, due, done, points), all ideas (id, set, title, trigger, top), notes, pitch drafts and canvases. Call this before changing anything you haven't seen.",input_schema:{type:"object",properties:{},additionalProperties:false}},
  {name:"add_task",description:"Add a custom task to the checklist.",input_schema:{type:"object",properties:{title:{type:"string"},day:{type:"string",enum:["sun","mon","tue","wed","thu"]},due:{type:"string",description:"Local time, format YYYY-MM-DDTHH:MM, optional"},link:{type:"string"},steps:{type:"array",items:{type:"string"}}},required:["title","day"],additionalProperties:false}},
- {name:"update_task",description:"Check off / un-check a task, or edit a custom task's title/due, or set the task's note.",input_schema:{type:"object",properties:{id:{type:"string"},done:{type:"boolean"},title:{type:"string"},due:{type:"string"},note:{type:"string"}},required:["id"],additionalProperties:false}},
+ {name:"update_task",description:"Check off / un-check a task, move it to another day (day), edit a custom task's title/due, or set the task's note.",input_schema:{type:"object",properties:{id:{type:"string"},done:{type:"boolean"},day:{type:"string",enum:["sun","mon","tue","wed","thu"]},title:{type:"string"},due:{type:"string"},note:{type:"string"}},required:["id"],additionalProperties:false}},
  {name:"add_ideas",description:"Add one or more business ideas to the idea workspace. set 'I' = products/services (Opportunity Generation I), 'II' = business-model triggers (Opportunity Generation II). desc should be an engaging ~50-word description.",input_schema:{type:"object",properties:{ideas:{type:"array",items:{type:"object",properties:{set:{type:"string",enum:["I","II"]},title:{type:"string"},trigger:{type:"string"},need:{type:"string"},solution:{type:"string"},novel:{type:"string"},desc:{type:"string"}},required:["set","title","trigger","need","solution","novel","desc"],additionalProperties:false}}},required:["ideas"],additionalProperties:false}},
  {name:"update_idea",description:"Edit fields of an existing idea, or star/unstar it as a top-5 IdeaSpark pick.",input_schema:{type:"object",properties:{id:{type:"string"},title:{type:"string"},trigger:{type:"string"},need:{type:"string"},solution:{type:"string"},novel:{type:"string"},desc:{type:"string"},top:{type:"boolean"},set:{type:"string",enum:["I","II"]}},required:["id"],additionalProperties:false}},
  {name:"delete_idea",description:"Delete an idea by id (only when the user asks).",input_schema:{type:"object",properties:{id:{type:"string"}},required:["id"],additionalProperties:false}},
@@ -188,7 +192,7 @@ function snapshot(){return {now:new Date().toString(),tasks:tasks().map(t=>({id:
 function runTool(name,inp){try{
   if(name==="get_dashboard")return JSON.stringify(snapshot());
   if(name==="add_task"){const t={id:uid("c_"),custom:true,kind:"prep",day:inp.day,title:String(inp.title),due:inp.due||null,link:inp.link||null,steps:inp.steps||[]};S.custom.push(t);save();return "added task "+t.id;}
-  if(name==="update_task"){const t=tasks().find(x=>x.id===inp.id);if(!t)return "error: no task "+inp.id;if(inp.done!=null)toggle(t.id,inp.done);if(inp.note!=null){S.notes[t.id]=inp.note;}if(t.custom){if(inp.title)t.title=inp.title;if(inp.due)t.due=inp.due;}save();return "updated "+t.id;}
+  if(name==="update_task"){const t=tasks().find(x=>x.id===inp.id);if(!t)return "error: no task "+inp.id;if(inp.done!=null)toggle(t.id,inp.done);if(inp.day)moveTask(t.id,inp.day);if(inp.note!=null){S.notes[t.id]=inp.note;}if(t.custom){if(inp.title)t.title=inp.title;if(inp.due)t.due=inp.due;}save();return "updated "+t.id;}
   if(name==="add_ideas"){const ids=[];(inp.ideas||[]).forEach(i=>{const o={id:uid("i_"),ts:Date.now(),set:i.set==="II"?"II":"I",title:i.title,trigger:i.trigger,need:i.need,solution:i.solution,novel:i.novel,desc:i.desc};S.ideas.push(o);ids.push(o.id);});save();return "added "+ids.length+" ideas: "+ids.join(", ");}
   if(name==="update_idea"){const i=S.ideas.find(x=>x.id===inp.id);if(!i)return "error: no idea "+inp.id;["title","trigger","need","solution","novel","desc","top","set"].forEach(k=>{if(inp[k]!=null)i[k]=inp[k];});save();return "updated "+i.id;}
   if(name==="delete_idea"){const n=S.ideas.length;S.ideas=S.ideas.filter(x=>x.id!==inp.id);save();return n===S.ideas.length?"error: not found":"deleted";}
