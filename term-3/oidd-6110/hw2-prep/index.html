@@ -1,0 +1,406 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>OIDD 6110 HW2 Study Guide</title>
+<style>
+.calc { overflow-x: auto; } table { display: block; overflow-x: auto; }
+@media print { .nav { display: none; } body { padding: 0; max-width: none; } }
+.nav { font-family: system-ui, sans-serif; font-size: 10pt; margin-bottom: 10px; } .nav a { color: #5c0b2d; margin-right: 14px; }
+@page { size: Letter; margin: 0.6in 0.65in; }
+body { max-width: 860px; margin: 0 auto; padding: 16px; font-family: Georgia, 'Times New Roman', serif; font-size: 10.6pt; line-height: 1.42; color: #1a1a1a; }
+h1 { font-size: 20pt; margin: 0 0 4px; color: #5c0b2d; }
+h2 { font-size: 14.5pt; color: #fff; background: #5c0b2d; padding: 5px 9px; margin: 20px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #5c0b2d; margin: 12px 0 4px; page-break-after: avoid; }
+p { margin: 4px 0 7px; } ul, ol { margin: 3px 0 7px 20px; padding: 0; } li { margin: 2px 0; }
+.sub { color: #555; font-size: 10pt; }
+.big { background: #fff7dc; border-left: 5px solid #e0a800; padding: 7px 10px; margin: 8px 0; }
+.quiz { background: #eef4fb; border: 1px solid #9db8d9; padding: 8px 11px; margin: 10px 0; page-break-inside: avoid; }
+.quiz h3, .ans h3 { margin-top: 0; }
+.ans { background: #edf7ee; border: 1px solid #9ccc9f; padding: 8px 11px; margin: 8px 0 12px; }
+.ans h3 { color: #1f6b2a; }
+.trap { background: #fdecec; border-left: 5px solid #c0392b; padding: 6px 10px; margin: 8px 0; }
+.calc { background: #f3f3f3; padding: 6px 10px; font-family: 'Courier New', monospace; font-size: 9.6pt; margin: 6px 0; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.8pt; }
+th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; } th { background: #f0dfe6; }
+.q { font-weight: bold; } .opts { margin: 1px 0 6px 18px; } .pb { page-break-before: always; } .small { font-size: 9.4pt; }
+</style></head><body>
+<div class="nav"><a href="../">← OIDD 6110</a><a href="hw2-study-guide.pdf">📄 PDF version</a></div>
+
+<h1>OIDD 6110 — Homework 2 Study Guide</h1>
+<div class="sub">Process analysis with scrap and rework · Waiting lines (queues) · Loss systems (Erlang) · Process capability. Each topic has a plain-English summary, a worked example, a practice quiz, then explanations. Every number here is different from the homework, so you learn the method and then do the homework yourself.</div>
+
+<div class="big"><b>What HW2 tests (Q22–Q35)</b>
+<ol class="small">
+<li><b>Process analysis with yield losses:</b> utilization and capacity when some units are scrapped or reworked (Module 1)</li>
+<li><b>Queues where people wait:</b> utilization, average wait, people in line, the effect of adding a server (Module 2)</li>
+<li><b>Loss systems where people leave if everyone is busy:</b> how many customers are lost or served, utilization, how many servers you need (Module 3)</li>
+<li><b>Quality:</b> process capability, % defective, required standard deviation, spec limits vs control limits (Modules 4–5)</li>
+</ol>
+<b>How to use this guide:</b> read the summary, cover the green box, do the blue quiz, then read every explanation.</div>
+
+<h3>Vocabulary you need (one line each)</h3>
+<table class="small">
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Processing time (p)</td><td>Time one unit takes at a step (per worker or per server).</td></tr>
+<tr><td>Capacity of a step</td><td>(number of workers or servers) ÷ p. Example: 3 workers × (1 unit / 10 min) = 0.3 units/min = 18 units/hr.</td></tr>
+<tr><td>Bottleneck</td><td>The step with the lowest capacity. It limits the whole process.</td></tr>
+<tr><td>Flow rate</td><td>min(demand, process capacity).</td></tr>
+<tr><td>Utilization</td><td>Flow rate ÷ capacity: the fraction of time a resource is busy.</td></tr>
+<tr><td>Implied utilization</td><td>Demand (the workload you're asked to handle) ÷ capacity. It can exceed 100% when demand is more than the step can do.</td></tr>
+<tr><td>Interarrival time (a)</td><td>Average time between arrivals. Arrival rate = 1/a.</td></tr>
+<tr><td>Coefficient of variation (CV)</td><td>Standard deviation ÷ mean. CV<sub>a</sub> is for arrivals, CV<sub>p</sub> for processing times. "Exactly 18 minutes" means CV<sub>p</sub> = 0.</td></tr>
+<tr><td>T<sub>q</sub>, I<sub>q</sub></td><td>Average time waiting in line; average number of people waiting in line.</td></tr>
+<tr><td>Spec limits (USL, LSL)</td><td>What the customer requires. They come from outside the process.</td></tr>
+<tr><td>Control limits</td><td>Statistical bounds calculated from the process's own data (used in control charts). They are not the same thing as spec limits.</td></tr>
+</table>
+
+<!-- ===== MODULE 1 ===== -->
+<h2>Module 1 · Process analysis with scrap and rework</h2>
+<h3>Summary</h3>
+<ul>
+<li><b>Capacity of a step</b> = workers ÷ processing time. Always convert to the same unit (per hour).</li>
+<li><b>Scrap (yield loss):</b> a bad unit is thrown away. To ship 1 good unit after a step with yield y, that step, and <i>every step before it</i>, must process 1/y units.</li>
+<li><b>Rework:</b> a bad unit gets a second pass at the same step. If a fraction r needs one extra pass, each unit uses that step on average (1 + r) times. The effective processing time is p × (1 + r).</li>
+<li><b>Utilization with a demand target:</b> work out how many units each step must actually handle per hour to deliver the demand of good units, then divide by that step's capacity.</li>
+<li><b>Maximum output:</b> express every step's capacity in "<b>good finished units</b> per hour". The smallest one is the bottleneck and sets the process capacity.</li>
+</ul>
+<div class="big"><b>Recipe ("work backward from the customer")</b>
+<div class="calc">1. Start with D = good units needed per hour at the END.
+2. Walk backward. At each scrap step with yield y: units entering = units leaving ÷ y.
+   Every step BEFORE that step also has to handle the larger number.
+3. At a rework step: units handled = units passing through; workload per unit = p × (1 + r).
+4. Utilization of a step = (units it handles/hr × effective p) ÷ (workers × 60 min).
+5. Capacity in good units: (raw capacity of the step) × (yield of all LATER steps).
+   For a rework step: workers ÷ [p(1 + r)], times the yield of later steps.
+6. Bottleneck = the smallest capacity in good units. Output over T hours = that capacity × T.</div></div>
+
+<h3>Worked example: Trophy Co. (different numbers from the HW)</h3>
+<p><b>CUT:</b> 1 worker, 5 min per unit. <b>CARVE:</b> 3 workers, 12 min per unit; 10% of units are ruined and scrapped. <b>POLISH:</b> 2 workers, 6 min per unit; 25% need one extra pass, which always fixes them.<br>
+Goal: 9 good trophies per hour.</p>
+<div class="calc">Backward: POLISH must finish 9/hr; each takes 6 × 1.25 = 7.5 min on average
+         CARVE must START 9 ÷ 0.9 = 10/hr (10% are scrapped)
+         CUT must also process 10/hr (it feeds CARVE)
+Utilization:
+   CUT    10/hr × 5 min = 50 min of work per hour ÷ (1 worker × 60)   = 83.3%
+   CARVE  10/hr × 12 min = 120 min ÷ (3 × 60 = 180)                     = 66.7%
+   POLISH  9/hr × 7.5 min = 67.5 min ÷ (2 × 60 = 120)                   = 56.3%
+Capacity in GOOD trophies/hr:
+   CUT    60/5 = 12 raw/hr  × 0.9 (later scrap)                         = 10.8
+   CARVE  3 × 60/12 = 15 raw/hr × 0.9                                   = 13.5
+   POLISH 2 × 60/7.5                                                    = 16.0
+Bottleneck = CUT, at 10.8 good/hr → in 8 hours: 86.4 trophies</div>
+<div class="trap"><b>Traps:</b>
+<ol>
+<li>Forgetting that steps <i>before</i> a scrap step must also do the extra work.</li>
+<li>Applying scrap to steps <i>after</i> it. Scrapped units never reach later steps.</li>
+<li>Treating rework like scrap. Rework doesn't lose the unit; it just uses more time.</li>
+<li>Mixing minutes and hours.</li>
+<li>Forgetting the number of workers.</li>
+</ol></div>
+
+<div class="quiz"><h3>Quiz 1</h3>
+<p>Setup (Sign Shop): <b>PRINT</b>: 2 workers, 6 min. <b>PAINT</b>: 3 workers, 15 min, 25% scrapped. <b>CHECK</b>: 1 worker, 3 min; 50% need one extra pass (always fixed).</p>
+<p class="q">1. The shop must deliver 12 good signs per hour. How many signs must PRINT process per hour?</p><div class="opts">(a) 12 (b) 15 (c) 16 (d) 18</div>
+<p class="q">2. Utilization of PRINT at that demand?</p><div class="opts">(a) 60% (b) 75% (c) 80% (d) 100%</div>
+<p class="q">3. Effective processing time per sign at CHECK?</p><div class="opts">(a) 3 min (b) 4.5 min (c) 6 min (d) 1.5 min</div>
+<p class="q">4. Implied utilization of PAINT at that demand?</p><div class="opts">(a) 80% (b) 100% (c) 133% (d) 75%</div>
+<p class="q">5. Which step is the bottleneck, and what is the maximum output in an 8-hour day?</p><div class="opts">(a) PRINT, 120 (b) PAINT, 72 (c) CHECK, 106.7 (d) PAINT, 96</div>
+</div>
+<div class="ans"><h3>Answers &amp; explanations — Quiz 1</h3>
+<p><b>1 → (c).</b> PAINT scraps 25%, so it must start 12 ÷ 0.75 = 16. PRINT feeds PAINT, so it also makes 16.</p>
+<p><b>2 → (c).</b> 16 × 6 min = 96 min of work per hour ÷ (2 workers × 60) = 80%.</p>
+<p><b>3 → (b).</b> 3 × (1 + 0.5) = 4.5 min. Half the signs go through twice.</p>
+<p><b>4 → (c).</b> 16 × 15 = 240 min of work ÷ (3 × 60 = 180) = 133%. It's over 100%, so PAINT can't keep up.</p>
+<p><b>5 → (b).</b> Capacity in good signs per hour:</p>
+<ul>
+<li>PRINT: 20 raw/hr × 0.75 = 15</li>
+<li>PAINT: 12 raw/hr × 0.75 = 9</li>
+<li>CHECK: 60/4.5 = 13.3</li>
+</ul>
+<p>PAINT is the bottleneck: 9/hr × 8 hours = 72.</p>
+</div>
+
+<!-- ===== MODULE 2 ===== -->
+<h2 class="pb">Module 2 · Waiting lines (queues): when customers wait</h2>
+<h3>Summary</h3>
+<ul>
+<li><b>Variability creates waiting</b>, even when capacity exceeds demand. Waiting explodes as utilization approaches 100%.</li>
+<li>Inputs:
+  <ul>
+  <li>a = average interarrival time</li>
+  <li>CV<sub>a</sub> = (standard deviation of interarrival time) ÷ a</li>
+  <li>p = processing time</li>
+  <li>CV<sub>p</sub> = (standard deviation of p) ÷ p</li>
+  <li>m = number of servers</li>
+  </ul></li>
+</ul>
+<div class="big"><b>The formulas (Cachon &amp; Terwiesch waiting-time formula)</b>
+<div class="calc">Utilization            u = p ÷ (a × m)                      (must be < 1)
+
+One server (m = 1):    Tq = p × [u ÷ (1 − u)] × [(CVa² + CVp²) ÷ 2]
+
+m servers:             Tq = (p ÷ m) × [u^(√(2(m+1)) − 1) ÷ (1 − u)] × [(CVa² + CVp²) ÷ 2]
+
+Little's Law:          Iq = Tq ÷ a        (people waiting in line = arrival rate × wait)
+Time in system         T = Tq + p
+People being served    Ip = p ÷ a  (= u × m)
+Total in system        I = Iq + Ip</div>
+Note: when m = 1, √(2·2) − 1 = 1, so the multi-server formula collapses into the one-server formula.</div>
+<p><b>Reading the three parts of the formula:</b></p>
+<ul>
+<li><b>p/m</b> = the capacity-related factor.</li>
+<li><b>u-term</b> = the utilization factor. It blows up as u → 1.</li>
+<li><b>(CV² + CV²)/2</b> = the variability factor. "Exactly X minutes" means CV<sub>p</sub> = 0.</li>
+</ul>
+
+<h3>Worked example A: four servers</h3>
+<p>Arrivals every 6 min on average (standard deviation 3 → CV<sub>a</sub> = 0.5). 4 servers, each takes exactly 20 min (CV<sub>p</sub> = 0).</p>
+<div class="calc">u = 20 ÷ (6 × 4) = 0.833 = 83.3%
+exponent = √(2 × 5) − 1 = 3.162 − 1 = 2.162
+u^2.162 = 0.833^2.162 = 0.674        (calculator: 0.8333 ^ 2.162)
+utilization term = 0.674 ÷ (1 − 0.833) = 4.045
+variability term = (0.5² + 0²) ÷ 2 = 0.125
+Tq = (20 ÷ 4) × 4.045 × 0.125 = 2.53 minutes
+Iq = 2.53 ÷ 6 = 0.42 people waiting on average</div>
+<p><b>Add a 5th server:</b></p>
+<div class="calc">u = 20/30 = 0.667;  exponent = √12 − 1 = 2.464
+u-term = 0.667^2.464 ÷ 0.333 = 1.105
+Tq = 4 × 1.105 × 0.125 = 0.55 min
+Reduction: (2.53 − 0.55) ÷ 2.53 ≈ 78%</div>
+<p>Adding one server (25% more capacity) cut waiting by about 78%, because utilization fell from 83% to 67%, out of the steep part of the curve.</p>
+
+<h3>Worked example B: one server</h3>
+<p>Arrivals every 10 min (standard deviation 10 → CV<sub>a</sub> = 1). Service averages 6 min (standard deviation 3 → CV<sub>p</sub> = 0.5).</p>
+<div class="calc">u = 6/10 = 0.6
+Tq = 6 × (0.6 ÷ 0.4) × ((1 + 0.25) ÷ 2) = 6 × 1.5 × 0.625 = 5.625 min
+Iq = 5.625 ÷ 10 = 0.5625 people in line
+T  = 5.625 + 6 = 11.625 min;   I = 11.625 ÷ 10 = 1.16 people in the system</div>
+<div class="trap"><b>Traps:</b>
+<ul>
+<li>CV = standard deviation ÷ <i>mean</i>. Don't use the standard deviation directly.</li>
+<li>Square the CVs.</li>
+<li>In the m-server formula, the first factor is p/m, not p.</li>
+<li>The exponent uses √(2(m+1)), not √(2m).</li>
+<li>Iq uses a (the interarrival time), not p.</li>
+<li>"Wait before being served" means T<sub>q</sub>, not T.</li>
+<li>Keep all times in the same unit.</li>
+</ul></div>
+
+<div class="quiz"><h3>Quiz 2</h3>
+<p>Setup (Flu Clinic): patients arrive every 4 min on average (standard deviation 3 min). 3 nurses, each takes exactly 8 min.</p>
+<p class="q">1. CV<sub>a</sub> and CV<sub>p</sub>?</p><div class="opts">(a) 3 and 0 (b) 0.75 and 0 (c) 1.33 and 1 (d) 0.75 and 1</div>
+<p class="q">2. Utilization?</p><div class="opts">(a) 50% (b) 66.7% (c) 75% (d) 200%</div>
+<p class="q">3. Average wait T<sub>q</sub> (to 2 decimals)?</p><div class="opts">(a) 0.54 (b) 1.07 (c) 2.14 (d) 3.20 minutes</div>
+<p class="q">4. Average number of patients in line?</p><div class="opts">(a) 0.27 (b) 0.13 (c) 1.07 (d) 2.0</div>
+<p class="q">5. Coffee cart: one barista, orders every 5 min (standard deviation 5), service averages 3 min (standard deviation 3). Average wait?</p><div class="opts">(a) 3.0 (b) 4.5 (c) 2.25 (d) 7.5 minutes</div>
+<p class="q">6. In Worked Example A, why did one more server cut waiting by far more than 25%?</p><div class="opts">(a) variability fell (b) waiting is very non-linear in utilization (c) the arrival rate fell (d) p fell</div>
+</div>
+<div class="ans"><h3>Answers &amp; explanations — Quiz 2</h3>
+<p><b>1 → (b).</b> CV<sub>a</sub> = 3/4 = 0.75. "Exactly" means CV<sub>p</sub> = 0.</p>
+<p><b>2 → (b).</b> u = 8 ÷ (4 × 3) = 0.667.</p>
+<p><b>3 → (b).</b></p>
+<ul>
+<li>Exponent: √8 − 1 = 1.828.</li>
+<li>u-term: 0.667<sup>1.828</sup> = 0.477, and 0.477 ÷ 0.333 = 1.43.</li>
+<li>Variability term: (0.5625 + 0)/2 = 0.281.</li>
+<li>T<sub>q</sub> = (8/3) × 1.43 × 0.281 ≈ 1.07 min.</li>
+</ul>
+<p><b>4 → (a).</b> I<sub>q</sub> = 1.07 ÷ 4 ≈ 0.27.</p>
+<p><b>5 → (b).</b> u = 0.6. T<sub>q</sub> = 3 × (0.6/0.4) × ((1 + 1)/2) = 3 × 1.5 × 1 = 4.5.</p>
+<p><b>6 → (b).</b> The u/(1 − u)-type term is very steep near 100%. Moving down from 83% gives a huge drop. Practice computing "% reduction" = (old − new) ÷ old.</p>
+</div>
+
+<!-- ===== MODULE 3 ===== -->
+<h2 class="pb">Module 3 · Loss systems: when customers leave if everyone is busy</h2>
+<h3>Summary</h3>
+<ul>
+<li>If arriving customers <b>won't wait</b> ("walks away", "skips it"), there is no queue. The question becomes <b>what fraction is lost</b>.</li>
+<li><b>Erlang loss formula:</b> the probability that all m servers are busy, P<sub>m</sub>(r), with r = p ÷ a (how many servers' worth of work arrives).</li>
+<li>The HW includes an <b>Erlang loss table</b>: rows are r = p/a, columns are m (servers). Look up the probability that all servers are busy = the fraction of customers lost.</li>
+</ul>
+<div class="big"><b>Formulas</b>
+<div class="calc">r = p ÷ a
+Fraction lost  P_m(r) = (r^m / m!) ÷ [1 + r + r²/2! + ... + r^m/m!]     (or read the table)
+   one server: P_1(r) = r ÷ (1 + r)
+Arrival rate   = 1/a  (convert to per hour: 60/a)
+Lost per hour  = arrival rate × P_m(r)
+Served per hour (flow rate) = arrival rate × (1 − P_m(r))
+Utilization    = flow rate × p ÷ m     (use the SERVED customers, not all arrivals)</div></div>
+<p><b>Using the table:</b></p>
+<ol>
+<li>Compute r = p/a.</li>
+<li>Find the row for that r.</li>
+<li>Go to the column for m.</li>
+<li>The number there is the probability all servers are busy.</li>
+</ol>
+<p>Example from the table: r = 2.0, m = 3 gives 0.2105.</p>
+<p><b>Note:</b> in a loss system the standard deviations of arrivals and service don't enter the formula. You only need the averages. (The waiting-time formula of Module 2 is for queues where people <i>wait</i>.)</p>
+
+<h3>Worked example: kiosks</h3>
+<p>3 photo kiosks, each session lasts 15 min. Customers arrive every 5 min on average and leave if all kiosks are busy.</p>
+<div class="calc">r = 15/5 = 3.0
+P_3(3) = (27/6) ÷ (1 + 3 + 4.5 + 4.5) = 4.5 ÷ 13 = 0.346   (table: row 3, column 3)
+Arrivals = 60/5 = 12/hr  →  lost = 12 × 0.346 = 4.15/hr;  served = 7.85/hr
+Utilization = 7.85 × 15 ÷ (3 × 60) = 117.7 ÷ 180 = 65.4%
+How many kiosks to serve at least 9/hr?
+   m = 4: P = 0.206 → served 12 × 0.794 = 9.53 ✓   (m = 3 gives only 7.85)  → 4 kiosks</div>
+<p><b>One-server example:</b> a mascot greets visitors who arrive every 8 min on average; each greeting takes 4 min; nobody waits.</p>
+<div class="calc">r = 0.5;  P_1 = 0.5/1.5 = 1/3
+greeted/hr = 7.5 × (2/3) = 5</div>
+<div class="trap"><b>Traps:</b>
+<ul>
+<li>r is p/a, not a/p.</li>
+<li>Utilization uses the customers <b>served</b>, not all arrivals.</li>
+<li>"How many servers to serve at least X" means trying m = 1, 2, 3, … until served/hr ≥ X.</li>
+<li>Don't use the waiting-time formula when customers don't wait.</li>
+</ul></div>
+
+<div class="quiz"><h3>Quiz 3</h3>
+<p class="q">1. A food truck has 2 cooks, each order takes 10 min, customers arrive every 5 min and leave if both cooks are busy. r =</p><div class="opts">(a) 0.5 (b) 2 (c) 1 (d) 4</div>
+<p class="q">2. In Q1, the probability all cooks are busy (formula or table: r = 2, m = 2)?</p><div class="opts">(a) 0.20 (b) 0.40 (c) 0.67 (d) 0.50</div>
+<p class="q">3. Customers lost per hour in Q1?</p><div class="opts">(a) 2.4 (b) 4.8 (c) 7.2 (d) 12</div>
+<p class="q">4. Utilization of the cooks in Q1?</p><div class="opts">(a) 100% (b) 80% (c) 60% (d) 40%</div>
+<p class="q">5. One tour guide, a tour takes 6 min, people arrive every 12 min and leave if the guide is busy. Tours per hour?</p><div class="opts">(a) 5 (b) 3.33 (c) 2.5 (d) 10</div>
+<p class="q">6. In the kiosk example, how many kiosks would serve at least 10.5 per hour?</p><div class="opts">(a) 3 (b) 4 (c) 5 (d) 6</div>
+</div>
+<div class="ans"><h3>Answers &amp; explanations — Quiz 3</h3>
+<p><b>1 → (b).</b> 10/5 = 2.</p>
+<p><b>2 → (b).</b> (2²/2) ÷ (1 + 2 + 2) = 2/5 = 0.40. The table row 2.0, column 2 shows 0.4000.</p>
+<p><b>3 → (b).</b> 12 arrivals per hour × 0.40 = 4.8 lost.</p>
+<p><b>4 → (c).</b> Served = 7.2/hr. 7.2 × 10 min = 72 min of work ÷ (2 × 60) = 60%.</p>
+<p><b>5 → (b).</b> r = 0.5, P<sub>1</sub> = 1/3. Arrivals 5/hr × 2/3 = 3.33.</p>
+<p><b>6 → (c).</b> m = 4 serves 9.53 per hour, which is not enough. m = 5: P<sub>5</sub>(3) ≈ 0.110, so 12 × 0.89 = 10.68 ✓.</p>
+</div>
+
+<!-- ===== MODULE 4 ===== -->
+<h2 class="pb">Module 4 · Process capability and defect rates</h2>
+<h3>Summary</h3>
+<ul>
+<li>A process output (a diameter, a weight) varies, usually <b>normally</b>, with mean μ and standard deviation σ.</li>
+<li>The customer sets <b>spec limits</b> LSL and USL. Anything outside them is a defect.</li>
+<li><b>Capability</b> compares the spec width with the process's natural spread (6σ):</li>
+</ul>
+<div class="big"><div class="calc">Cp  = (USL − LSL) ÷ (6σ)                         (process centered)
+Cpk = min(USL − μ, μ − LSL) ÷ (3σ)                (allows an off-center mean)
+     If the mean is exactly in the middle, Cp = Cpk.
+
+Defect probability:
+   z_upper = (USL − μ) ÷ σ       P(above USL) = 1 − Φ(z_upper)
+   z_lower = (μ − LSL) ÷ σ       P(below LSL) = 1 − Φ(z_lower)
+   P(defect) = sum of the two tails      (centered → 2 × one tail)
+   Excel: =1-NORM.S.DIST(z,TRUE)  or  =NORM.DIST(LSL, μ, σ, TRUE)
+
+Units to make to ship N good ones:  N ÷ (1 − P(defect))
+
+Required σ for a target defect rate (centered process):
+   1. one-tail probability = target ÷ 2
+   2. z = NORM.S.INV(1 − one-tail)
+   3. σ = (USL − μ) ÷ z</div>
+Link: Cpk = z ÷ 3. A "six sigma" process has z = 6, so Cpk = 2.</div>
+<h3>Handy z-table</h3>
+<table class="small">
+<tr><th>z</th><td>1.0</td><td>1.5</td><td>2.0</td><td>2.5</td><td>3.0</td><td>3.5</td><td>4.0</td></tr>
+<tr><th>One-tail probability</th><td>0.1587</td><td>0.0668</td><td>0.0228</td><td>0.00621</td><td>0.00135</td><td>0.000233</td><td>0.0000317</td></tr>
+<tr><th>Cpk = z/3</th><td>0.33</td><td>0.50</td><td>0.67</td><td>0.83</td><td>1.00</td><td>1.17</td><td>1.33</td></tr>
+</table>
+
+<h3>Worked example: bolts</h3>
+<p>Bolt length is normal with mean 50 mm and σ = 0.4 mm. Specs: 49–51 mm.</p>
+<div class="calc">Cp = (51 − 49) ÷ (6 × 0.4) = 2 ÷ 2.4 = 0.833     (centered, so Cpk = 0.833 too)
+z = (51 − 50) ÷ 0.4 = 2.5 → one tail = 0.00621 → P(defect) = 2 × 0.00621 = 0.0124 (1.24%)
+To ship 100 good bolts: 100 ÷ (1 − 0.0124) = 101.26 bolts
+Target: 46 defects per 10,000 = 0.0046 → one tail 0.0023 → z = NORM.S.INV(0.9977) = 2.83
+   σ_new = 1 ÷ 2.83 = 0.353 mm</div>
+<div class="trap"><b>Traps:</b>
+<ul>
+<li>Cp uses 6σ in the denominator; Cpk uses 3σ.</li>
+<li>Two-sided specs means two tails. Don't forget to double (or halve when going backward).</li>
+<li>"Per 10,000" → divide by 10,000 to get the probability.</li>
+<li>"Ship 100 good ones" means <b>divide</b> by the yield. Don't multiply by (1 + defect rate). That's close, but not exact.</li>
+</ul></div>
+
+<div class="quiz"><h3>Quiz 4</h3>
+<p>Setup: coffee bags, mean 500 g, σ = 4 g, specs 490–510 g.</p>
+<p class="q">1. Cp?</p><div class="opts">(a) 0.42 (b) 0.83 (c) 1.25 (d) 2.5</div>
+<p class="q">2. Fraction defective?</p><div class="opts">(a) 0.62% (b) 1.24% (c) 2.28% (d) 0.27%</div>
+<p class="q">3. Bags to fill to ship 1,000 conforming bags?</p><div class="opts">(a) 1,012.4 (b) 1,012.6 (c) 1,006.2 (d) 1,024.8</div>
+<p class="q">4. To reach Cp = 1.0, σ must be</p><div class="opts">(a) 3.33 g (b) 2.5 g (c) 5 g (d) 1.67 g</div>
+<p class="q">5. The mean drifts to 504 g (σ still 4). Cpk =</p><div class="opts">(a) 0.83 (b) 0.50 (c) 1.17 (d) 0.67</div>
+<p class="q">6. Target: 124 defects per 10,000, centered at 500, same specs. Required σ?</p><div class="opts">(a) 3.0 (b) 4.0 (c) 5.0 (d) 2.5</div>
+</div>
+<div class="ans"><h3>Answers &amp; explanations — Quiz 4</h3>
+<p><b>1 → (b).</b> 20 ÷ 24 = 0.833.</p>
+<p><b>2 → (b).</b> z = 10/4 = 2.5 → 0.00621 per tail × 2 = 1.24%.</p>
+<p><b>3 → (b).</b> 1,000 ÷ 0.98758 = 1,012.6. (a) is the shortcut 1,000 × 1.0124, which is slightly wrong.</p>
+<p><b>4 → (a).</b> 20 ÷ (6σ) = 1 → σ = 3.33.</p>
+<p><b>5 → (b).</b> min(510 − 504, 504 − 490) = 6. Then 6 ÷ (3 × 4) = 0.50. An off-center mean lowers Cpk, even though Cp is still 0.83.</p>
+<p><b>6 → (b).</b> 0.0124 total → 0.0062 per tail → z ≈ 2.5 → σ = 10/2.5 = 4. That's the current process, a nice self-check.</p>
+</div>
+
+<!-- ===== MODULE 5 ===== -->
+<h2>Module 5 · Concept check: spec limits vs control limits, and "gaming" capability</h2>
+<ul>
+<li><b>Spec limits</b> are set by the customer or the design: what is acceptable.</li>
+<li><b>Control limits</b> are computed from process data (typically mean ± 3 standard errors) and tell you whether the process is <i>stable</i> (in statistical control). A process can be in control yet incapable, or capable yet out of control.</li>
+<li><b>Capability</b> = spec width vs process spread. You raise it legitimately by <b>reducing σ</b> or <b>centering the mean</b>.</li>
+<li>Changing the <i>specs</i> changes the number mechanically, but the process itself (its σ and its outputs) is identical. The customer may not accept the wider specs.</li>
+<li>Changing <i>control limits</i> has no effect on Cp or Cpk at all; they aren't in the formula.</li>
+</ul>
+<div class="quiz"><h3>Quiz 5</h3>
+<p class="q">1. Which actions really make the process better? (choose all)</p><div class="opts">(a) reduce σ (b) move the mean to the center of the specs (c) tighten the control limits on the chart (d) redefine the specs to be wider</div>
+<p class="q">2. Control limits are</p><div class="opts">(a) set by the customer (b) computed from the process's own variation (c) the same as spec limits (d) used in the Cp formula</div>
+<p class="q">3. A manager narrows the spec limits (customer demands tighter tolerances). With the same process, Cp</p><div class="opts">(a) rises (b) falls (c) stays the same (d) can't tell</div>
+<p class="q">4. True or false: a process "in statistical control" always meets the specs.</p>
+</div>
+<div class="ans"><h3>Answers &amp; explanations — Quiz 5</h3>
+<p><b>1 → (a) and (b).</b> (c) changes nothing about the output. (d) changes the capability number, not the process.</p>
+<p><b>2 → (b).</b> Control limits come from data. Specs come from the customer. Only specs appear in Cp and Cpk.</p>
+<p><b>3 → (b).</b> A smaller numerator (USL − LSL) means a lower Cp. It works mechanically both ways.</p>
+<p><b>4 → False.</b> Control means stable, not good. A stable process with large σ can produce many defects.</p>
+</div>
+
+<!-- ===== MIXED ===== -->
+<h2 class="pb">Mixed practice — 12 questions (cover the answers)</h2>
+<div class="quiz" style="page-break-inside:auto">
+<p class="q">1. A step has 4 workers and takes 10 min per unit. Capacity per hour?</p>
+<p class="q">2. A step scraps 20% of units. To get 40 good units per hour out of it, how many must enter per hour?</p>
+<p class="q">3. 40% of units need one extra pass at a 5-min step. Effective time per unit?</p>
+<p class="q">4. A queue: a = 3 min, p = 12 min, m = 5. Utilization?</p>
+<p class="q">5. In Q4, CV<sub>a</sub> = 1 and CV<sub>p</sub> = 0. What is the variability factor?</p>
+<p class="q">6. One server: a = 8 min (standard deviation 8), p = 6 min (standard deviation 6). T<sub>q</sub>?</p>
+<p class="q">7. In Q6, I<sub>q</sub>?</p>
+<p class="q">8. A loss system: p = 9, a = 3, m = 3. r = ? Using the formula, the fraction lost?</p>
+<p class="q">9. In Q8, how many are served per hour?</p>
+<p class="q">10. Mean 10.0, σ = 0.1, specs 9.7–10.3. Cp? % defective?</p>
+<p class="q">11. To ship 500 good parts from Q10's process, how many do you make?</p>
+<p class="q">12. Widening the spec limits with no change to the process: Cp ___ but the parts are ___.</p>
+</div>
+<div class="ans"><h3>Answers</h3>
+<ol class="small">
+<li>4 × 60/10 = <b>24/hr</b>.</li>
+<li>40 ÷ 0.8 = <b>50/hr</b>.</li>
+<li>5 × 1.4 = <b>7 min</b>.</li>
+<li>12 ÷ (3 × 5) = <b>80%</b>.</li>
+<li>(1 + 0)/2 = <b>0.5</b>.</li>
+<li>u = 0.75. T<sub>q</sub> = 6 × (0.75/0.25) × ((1 + 1)/2) = <b>18 min</b>.</li>
+<li>18 ÷ 8 = <b>2.25 people</b>.</li>
+<li>r = 3. P<sub>3</sub>(3) = 4.5/13 = <b>0.346</b>.</li>
+<li>Arrivals 20/hr × 0.654 = <b>13.1/hr</b>.</li>
+<li>Cp = 0.6/0.6 = <b>1.0</b>. z = 3 → 2 × 0.00135 = <b>0.27%</b>.</li>
+<li>500 ÷ 0.9973 = <b>501.35</b>.</li>
+<li>Cp <b>rises</b>, but the parts are <b>exactly the same</b> as before.</li>
+</ol>
+</div>
+
+<h2>HW2 roadmap (which module to use; no answers given)</h2>
+<table class="small">
+<tr><th>HW Q</th><th>Case</th><th>What to do</th></tr>
+<tr><td>22</td><td>Magnificent Medals</td><td>Module 1 recipe: work backward from 16 good medals/hr. Account for the scrap at DEEP. Then (units handled × p) ÷ (workers × 60).</td></tr>
+<tr><td>23</td><td>Magnificent Medals</td><td>Module 1 steps 5–6: capacity of each step in <i>good</i> medals/hr (scrap factor for EDGE and DEEP, rework factor for LIGHT). The bottleneck × 10 hours.</td></tr>
+<tr><td>24–26</td><td>Bear Gear Bike Bar</td><td>Module 2 (people wait). Multi-server formula; "exactly 18 minutes" → CV<sub>p</sub> = 0. Q26: recompute T<sub>q</sub> with m + 1 and compute the % reduction.</td></tr>
+<tr><td>27</td><td>Benjamin Franklin</td><td>Module 2, one server: T<sub>q</sub>, then I<sub>q</sub> = T<sub>q</sub>/a.</td></tr>
+<tr><td>28</td><td>Benjamin Franklin</td><td>Module 3: nobody waits → a loss system with m = 1. Served per hour.</td></tr>
+<tr><td>29–31</td><td>Florence Fast Prints</td><td>Module 3: r = p/a, the Erlang table at m = 2. Lost per hour; utilization from served customers; try more printers for Q31.</td></tr>
+<tr><td>32–34</td><td>Cork Artisans</td><td>Module 4: capability, then defect probability → N ÷ yield, then required σ from the target rate.</td></tr>
+<tr><td>35</td><td>BestStuff</td><td>Module 5: what changing the spec limits does to the index vs to the process.</td></tr>
+</table>
+<p class="small">Each HW question is worth 1 point with no partial credit, and wrong answers aren't penalized, so answer every question. Keep a few decimals in intermediate steps, round only at the end, and watch whether a question asks for % or a fraction.</p>
+</body></html>
