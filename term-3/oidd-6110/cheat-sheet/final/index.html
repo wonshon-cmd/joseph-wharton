@@ -2,34 +2,35 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>OIDD 6110 Final Cheat Sheet</title>
 <style>
-@page{size:Letter;margin:0.28in}
+@page{size:Letter;margin:0.3in}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;font-size:7.40pt;line-height:1.22;color:#000;background:#fff}
+body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;font-size:7.00pt;line-height:1.3;color:#111;background:#fff}
 .bar{font-family:system-ui,sans-serif;font-size:13px;padding:10px 14px;background:#f2f2f2;border-bottom:1px solid #ccc}
 .bar a{color:#b00000;margin-right:14px;font-weight:700}
 @media print{.bar{display:none}}
-.page{width:7.94in;height:10.44in;margin:0 auto;column-count:3;column-gap:0.1in;column-fill:auto;overflow:hidden;page-break-after:always}
+.page{width:7.9in;height:10.4in;margin:0 auto;column-count:3;column-gap:0.18in;column-rule:0.5px solid #bbb;column-fill:auto;overflow:hidden;page-break-after:always}
 .page:last-child{page-break-after:auto}
-@media screen{.page{border:1px solid #ccc;margin:12px auto;padding:0}}
-h1{font-size:9pt;margin:0 0 2px;column-span:all;border-bottom:1.5px solid #000;padding-bottom:1px}
-h1 span{font-weight:400;font-size:6.6pt}
-.sec{break-inside:avoid-column;border:0.8px solid #000;margin:0 0 3px;padding:2px 3px 2px}
-.sec>h2{font-size:7.90pt;margin:-2px -3px 2px;padding:1px 3px;background:#000;color:#fff}
-.sec.split{break-inside:auto}
+@media screen{.page{border:1px solid #ccc;margin:12px auto;padding:4px}}
+h1{font-size:10pt;margin:0 0 5px;column-span:all;border-bottom:2px solid #000;padding-bottom:2px}
+h1 span{font-weight:400;font-size:7pt;color:#444}
+.sec{break-inside:avoid-column;margin:0 0 7px;padding:0}
+.sec>h2{font-size:7.80pt;margin:0 0 3px;padding:0 0 1px;border-bottom:1px solid #000;letter-spacing:.2px}
+.sec>h2 i{font-style:normal;display:inline-block;min-width:12px;color:#c00000}
 b{font-weight:700}
 .r{color:#c00000;font-weight:700}
-.f{font-family:"Courier New",monospace;font-weight:700;font-size:7.30pt;display:block;margin:1px 0;padding:1px 2px;border-left:2px solid #c00000;background:#fff}
-.ex{border-top:0.5px dashed #000;margin-top:2px;padding-top:1px}
-.ex::before{content:"EX ";font-weight:700}
-.w{color:#c00000}
+.f{font-weight:600;font-size:6.90pt;display:block;margin:2px 0;padding:2px 4px;background:#efefef;border-radius:2px;line-height:1.45}
+.ex{margin:3px 0 0;padding-left:20px;text-indent:-20px}
+.ex::before{content:"EX";display:inline-block;width:17px;margin-right:3px;text-indent:0;font-size:6.2pt;font-weight:700;text-align:center;border:0.6px solid #000;border-radius:2px;line-height:1.25}
+.w{color:#c00000;margin-top:3px}
 .w::before{content:"⚠ ";font-weight:700}
-ul{margin:0;padding-left:9px}li{margin:0}
-table{border-collapse:collapse;width:100%;margin:1px 0;font-size:7.00pt}
-td,th{border:0.5px solid #000;padding:0 2px;text-align:center}
-th{background:#ddd}
-td.l,th.l{text-align:left}
-.gl td{text-align:left;vertical-align:top}
-p{margin:1px 0}
+ul{margin:1px 0;padding-left:10px}li{margin:0 0 1px}
+table{border-collapse:collapse;width:100%;margin:3px 0;font-size:6.60pt}
+td,th{border:0.5px solid #999;padding:0 2px;text-align:center}
+th{background:#eee;font-weight:600}
+p{margin:2px 0}
+.ab{display:grid;grid-template-columns:auto 1fr;column-gap:5px;row-gap:0;margin:0 0 3px}
+.ab b{white-space:nowrap}
+.abh{font-weight:700;font-size:6.6pt;text-transform:uppercase;letter-spacing:.4px;color:#555;margin:3px 0 1px}
 </style></head><body>
 <div class="bar"><a href="../../">← OIDD 6110</a><a href="oidd6110-final-cheat-sheet.pdf" download>⬇ Download PDF</a><span>2 pages, Letter, black &amp; white + red. Print double-sided = one sheet.</span></div>
 
@@ -37,57 +38,19 @@ p{margin:1px 0}
 <div class="page">
 <h1>OIDD 6110 · Final Exam Cheat Sheet (1 of 2) <span>· <b class="r">red</b> = must-remember / common mistake · EX = worked example from HW1/HW2/HW3 · 1 pt each, no partial credit, never leave blank</span></h1>
 
-<div class="sec"><h2>0 · ABBREVIATIONS (what every letter means)</h2>
-<table class="gl">
-<tr><td><b>p</b></td><td>processing (activity) time per unit, per worker/server [min/unit]</td></tr>
-<tr><td><b>m</b></td><td>number of parallel workers / machines / servers at a step</td></tr>
-<tr><td><b>Cap</b></td><td>capacity = max output rate of a step = m/p [units/time]</td></tr>
-<tr><td><b>D</b></td><td>demand rate [units/time]</td></tr>
-<tr><td><b>R / FR</b></td><td>flow rate = actual output rate = min(D, process Cap)</td></tr>
-<tr><td><b>u</b></td><td>utilization = R / Cap (share of time busy, ≤100%)</td></tr>
-<tr><td><b>IU</b></td><td>implied utilization = D / Cap (can be &gt;100%)</td></tr>
-<tr><td><b>CT</b></td><td>cycle time = time between two finished units = 1/R</td></tr>
-<tr><td><b>T</b></td><td>flow time = time a unit spends in the whole process</td></tr>
-<tr><td><b>I</b></td><td>inventory = number of units inside the process</td></tr>
-<tr><td><b>LC</b></td><td>labor content = Σ p of all steps (work per unit)</td></tr>
-<tr><td><b>ALU</b></td><td>average labor utilization</td></tr>
-<tr><td><b>Takt</b></td><td>available time ÷ demand = max time per unit to meet D</td></tr>
-<tr><td><b>TM</b></td><td>target manpower = LC / takt</td></tr>
-<tr><td><b>COGS</b></td><td>cost of goods sold (income statement)</td></tr>
-<tr><td><b>WIP</b></td><td>work-in-process inventory</td></tr>
-<tr><td><b>a</b></td><td>average inter-arrival time = time BETWEEN arrivals = 1/D</td></tr>
-<tr><td><b>sd / σ</b></td><td>standard deviation</td></tr>
-<tr><td><b>CV<sub>a</sub>, CV<sub>p</sub></b></td><td>coefficient of variation = sd ÷ mean (arrivals, processing)</td></tr>
-<tr><td><b>T<sub>q</sub>, I<sub>q</sub></b></td><td>avg time waiting in queue; avg number waiting in queue</td></tr>
-<tr><td><b>I<sub>p</sub></b></td><td>avg number being served</td></tr>
-<tr><td><b>r</b></td><td>offered load = p/a (loss systems)</td></tr>
-<tr><td><b>P<sub>m</sub>(r)</b></td><td>prob. all m servers busy = fraction of customers LOST</td></tr>
-<tr><td><b>μ</b></td><td>mean (average) of the process output</td></tr>
-<tr><td><b>USL / LSL</b></td><td>upper / lower specification limit (set by the customer)</td></tr>
-<tr><td><b>C<sub>p</sub> / C<sub>pk</sub></b></td><td>process capability index (centered / off-center)</td></tr>
-<tr><td><b>z</b></td><td>number of σ between μ and a spec limit</td></tr>
-<tr><td><b>Φ(z)</b></td><td>standard normal cumulative probability (z-table)</td></tr>
-<tr><td><b>OEE</b></td><td>overall equipment effectiveness</td></tr>
-<tr><td><b>%VAT</b></td><td>percent value-added time</td></tr>
-<tr><td><b>TPS / JIT</b></td><td>Toyota Production System / just-in-time</td></tr>
-<tr><td><b>SPT</b></td><td>shortest processing time first (priority rule)</td></tr>
-<tr><td><b>ROIC</b></td><td>return on invested capital</td></tr>
-<tr><td><b>KPI</b></td><td>key performance indicator</td></tr>
-</table>
-<p class="w">Always check UNITS: per minute ×60 = per hour. min/unit ↔ units/min are reciprocals.</p>
-</div>
+<div class="sec"><h2><i>0</i> ABBREVIATIONS</h2><div class="abh">Flow</div><div class="ab"><b>p</b><span>processing time per unit (one worker) [min/unit]</span><b>m</b><span># workers / machines / servers at a step</span><b>Cap</b><span>capacity = m/p (max rate)</span><b>D</b><span>demand rate</span><b>R</b><span>flow rate = min(D, Cap)</span><b>u</b><span>utilization = R/Cap (≤100%)</span><b>IU</b><span>implied utilization = D/Cap (can be >100%)</span><b>CT</b><span>cycle time = 1/R (time between units)</span><b>T</b><span>flow time (time inside process)</span><b>I</b><span>inventory (units inside)</span></div><div class="abh">Labor &amp; finance</div><div class="ab"><b>LC</b><span>labor content = Σp</span><b>ALU</b><span>average labor utilization</span><b>Takt</b><span>available time / D</span><b>TM</b><span>target manpower = LC/takt</span><b>COGS</b><span>cost of goods sold</span><b>WIP</b><span>work-in-process inventory</span><b>ROIC</b><span>return on invested capital</span><b>KPI</b><span>key performance indicator</span><b>OEE</b><span>overall equipment effectiveness</span><b>%VAT</b><span>% value-added time</span></div><div class="abh">Waiting &amp; loss</div><div class="ab"><b>a</b><span>inter-arrival time = 1/D</span><b>σ, sd</b><span>standard deviation</span><b>CV<sub>a</sub>, CV<sub>p</sub></b><span>sd ÷ mean (arrivals, processing)</span><b>T<sub>q</sub>, I<sub>q</sub></b><span>time / # waiting in queue</span><b>I<sub>p</sub></b><span># being served</span><b>r</b><span>offered load = p/a</span><b>P<sub>m</sub>(r)</b><span>P(all m busy) = % lost</span><b>SPT</b><span>shortest processing time first</span></div><div class="abh">Quality &amp; lean</div><div class="ab"><b>μ</b><span>process mean</span><b>USL, LSL</b><span>upper / lower spec limit</span><b>C<sub>p</sub>, C<sub>pk</sub></b><span>capability (centered / off-center)</span><b>z</b><span># of σ from μ to a limit</span><b>Φ(z)</b><span>z-table probability</span><b>TPS, JIT</b><span>Toyota Prod. System, just-in-time</span></div><p class="w">Check UNITS: per min × 60 = per hr. min/unit ↔ units/min are reciprocals.</p></div>
 
-<div class="sec"><h2>1 · ONE RESOURCE: R, u, CT</h2>
-<span class="f">Cap = m / p   (×60 → per hour)</span>
-<span class="f">R = min(D, Cap)   u = R / Cap   CT = 1 / R</span>
+<div class="sec"><h2><i>1</i> ONE RESOURCE: R, u, CT</h2>
+<span class="f">Cap = m / p<br>(×60 → per hour)</span>
+<span class="f">R = min(D, Cap)<br>u = R / Cap<br>CT = 1 / R</span>
 <ul><li>D &lt; Cap → <b>demand-constrained</b>. D &gt; Cap → <b>capacity-constrained</b> (u = 100%).</li></ul>
 <p class="ex">3D printer Cap 3/hr, D 2/hr → R = 2, u = 2/3 = <b>66.7%</b>, CT = 60/2 = <b>30 min</b> (HW1 Q1–3).</p>
 <p class="ex">Scooter: 1 worker, p 6 → Cap 10/hr; D 14 → R 10, u <b>100%</b>, CT <b>6 min</b> (HW3 Q1–2).</p>
 <p class="w">CT uses R, not Cap: if demand-constrained, CT = 1/D (longer than p).</p>
 </div>
 
-<div class="sec"><h2>2 · MANY STEPS: bottleneck · empty system · improvements</h2>
-<span class="f">Cap_i = m_i / p_i × 60   Bottleneck = LOWEST Cap</span>
+<div class="sec"><h2><i>2</i> MANY STEPS: bottleneck · empty system · improvements</h2>
+<span class="f">Cap_i = m_i / p_i × 60<br>Bottleneck = LOWEST Cap</span>
 <span class="f">Time for X units from EMPTY = Σp + (X − 1) × CT</span>
 <p class="ex">Hyrox: Ski 10/4 → 150/hr, Sled 20/5 → 240, Burpee 20/6 → 200, <b>Row 12/6 → 120</b>, Sandbag 15/3 → 300, Wall 20/4 → 300 → Cap <b>120/hr</b>. 100 athletes from empty: Σp = 28, CT = 0.5 → 28 + 99×0.5 = <b>77.5 min</b> (HW1 Q4–5).</p>
 <p class="ex">3 steps 6/3/4 min, 1 worker each: bottleneck R1 (10/hr). 200 units from empty: 13 + 199×6 = <b>1,207 min</b> (HW3 Q3–4).</p>
@@ -96,12 +59,12 @@ p{margin:1px 0}
 <p><b>Parallel steps</b> (two activities at once instead of in sequence): <b>flow time ↓</b>, capacity and labor cost <b>unchanged</b> (HW3 Q9 → h).</p>
 </div>
 
-<div class="sec"><h2>3 · LABOR: LC, ALU, idle time, cost, takt, TM</h2>
-<span class="f">LC = Σ p_i  (each step once, ignore staffing)</span>
+<div class="sec"><h2><i>3</i> LABOR: LC, ALU, idle time, cost, takt, TM</h2>
+<span class="f">LC = Σ p_i<br>(each step once, ignore staffing)</span>
 <span class="f">ALU = LC / (CT × total # workers)</span>
 <span class="f">Idle per cycle at step i = m_i × CT − p_i</span>
 <span class="f">Cost of direct labor = total wages per hr / R</span>
-<span class="f">Takt = available time / D   TM = LC / takt</span>
+<span class="f">Takt = available time / D<br>TM = LC / takt</span>
 <p class="ex">Green Valley: 5 staff·80 min (3.75/hr), 2·30 (4), 4·5 (48) → Cap 3.75/hr; LC = 115; CT = 16 min; 11 workers → 115/(16×11) = <b>65.3%</b> (HW1 Q7–9).</p>
 <p class="ex">6/3/4 min, D 5/hr: CT = 12 (demand!) → ALU 13/(12×3) = <b>36.1%</b>. Cost at $12/hr: 3×12/5 = <b>$7.20</b>. D 20/hr: takt 3 min, TM 13/3 = <b>4.33</b> (HW1 Q10–12, HW3 Q5).</p>
 <p class="ex">Banana Joe 2·5, 3·10, 1·4 min, $20/hr: caps 24, 18, <b>15</b> → $ = 6×20/15 = <b>$8/unit</b>; LC 19; D 20 → takt 3 → TM 6.33 → <b class="r">round up = 7</b> if asked (HW3 Q7–10).</p>
@@ -110,9 +73,9 @@ p{margin:1px 0}
 <p class="w">Labor cost and ALU use R = min(D, Cap). If demand-constrained, idle time is paid → cost/unit ↑.</p>
 </div>
 
-<div class="sec"><h2>4 · LITTLE'S LAW · INVENTORY TURNS</h2>
-<span class="f">I = R × T   (same time units)</span>
-<span class="f">Turns = COGS / Inventory   days of supply = 365 / turns</span>
+<div class="sec"><h2><i>4</i> LITTLE'S LAW · INVENTORY TURNS</h2>
+<span class="f">I = R × T<br>(same time units)</span>
+<span class="f">Turns = COGS / Inventory<br>days of supply = 365 / turns</span>
 <span class="f">Per-unit inventory cost = (annual holding %) / turns × unit COST</span>
 <p class="ex">Peacock: COGS 1,201 / Inv 490 = <b>2.45</b> turns; 18%/2.45 × $200 = <b>$14.69</b> (HW1 Q15–16).</p>
 <p class="ex">CCC: 220.78/73.5 = <b>3</b> turns; item SOLD at $45,000 → cost = 45,000 × (220.78/266) = 37,350 → 25%/3 × 37,350 = <b>$3,111.25</b> (HW3 Q11–12).</p>
@@ -120,7 +83,7 @@ p{margin:1px 0}
 <p>Higher turns ⇒ shorter time in stock ⇒ lower holding cost per unit (TRUE). Says nothing about revenue/margin (HW1 Q14: A, B true).</p>
 </div>
 
-<div class="sec"><h2>5 · BUILD-UP DIAGRAM (inventory / backlog)</h2>
+<div class="sec"><h2><i>5</i> BUILD-UP DIAGRAM (inventory / backlog)</h2>
 <span class="f">slope = supply rate − demand rate</span>
 <span class="f">max backlog = (D − supply) × hours of shortage</span>
 <span class="f">done time = when cumulative supply = total demand</span>
@@ -129,14 +92,23 @@ p{margin:1px 0}
 <p class="w">Convert customers → units (× units each). Check: total produced = total demanded.</p>
 </div>
 
-<div class="sec"><h2>6 · MULTIPLE PRODUCTS (mix) · ROUTING</h2>
+<div class="sec"><h2><i>6</i> MULTIPLE PRODUCTS (mix) · ROUTING</h2>
 <span class="f">D at step = total D × Σ mix% of types visiting it</span>
-<span class="f">IU = D at step / Cap   Bottleneck = HIGHEST IU</span>
+<span class="f">IU = D at step / Cap<br>Bottleneck = HIGHEST IU</span>
 <span class="f">Max total demand (same mix) = D / max IU</span>
 <p class="ex">Healthy Foods D 6/min (25% bowl, 35% juice, 40% salad). Cold cutting (juice+salad) m 2, p 30 s → Cap 4/min; D 4.5 → <b>112.5%</b>. Assemble (all) 3, 35 s → Cap 5.14 → <b>116.7%</b> = bottleneck → max <b>5.14/min</b> (HW1 Q19–21).</p>
 <p class="ex">BigBits analytics: (1 sim + 4 analytics) per 30 min → 10/hr; Cap 5×3 = 15 → <b>66.7%</b>. Bottleneck = upload (HW3 Q18–19).</p>
 <p class="ex">William Edwin, assume D = 100/hr: Basic gets 40 (Cap 3×60/25 = 7.2) → IU 5.55; Expert 60 + 5% of 40 = 62 (Cap 12.5) → 4.96 → <b>Basic</b>; Cap = 7.2/0.40 = <b>18/hr</b>. Better sorting (7 min, 100% accurate) → <b class="r">shields bottleneck from unnecessary work (C)</b> (HW3 Q20–22).</p>
 <p class="w">With a mix use the highest IU, NOT the lowest Cap. Follow re-routed units (a wrong sort adds work to a second step).</p>
+</div>
+<div class="sec"><h2><i>12</i> EXAM-DAY CHECKLIST</h2>
+<ul><li>Underline: workers m, times p, rates, %, "exactly", "wait" vs "walk away", "starting empty", "integer".</li>
+<li>Units: /min vs /hr (×60); answer in the box's unit; % vs decimal (0–1).</li>
+<li>Is demand &lt; capacity? → R = D (changes u, CT, cost, ALU).</li>
+<li>Mix → highest IU. Yield → work backward, divide.</li>
+<li>Keep 3–4 decimals until the end; "round up" only if asked (TM, integer canvases).</li>
+<li>Multiple choice concept: re-derive with a tiny number example.</li>
+<li>Never leave a blank (no penalty for wrong answers).</li></ul>
 </div>
 </div>
 
@@ -144,10 +116,10 @@ p{margin:1px 0}
 <div class="page">
 <h1>OIDD 6110 · Final Exam Cheat Sheet (2 of 2) <span>· FIRST read: do customers WAIT (§9) or WALK AWAY (§10)? · Keep 3+ decimals, round only at the end · answer in the box's units (%, min, /hr)</span></h1>
 
-<div class="sec"><h2>7 · YIELD: SCRAP vs REWORK (work backward)</h2>
+<div class="sec"><h2><i>7</i> YIELD: SCRAP vs REWORK (work backward)</h2>
 <span class="f">Scrap (thrown away): units IN = good OUT ÷ (1 − scrap%)</span>
 <span class="f">Rework (fixed by 1 extra pass): effective p = p × (1 + redo%)</span>
-<span class="f">Process yield = y1 × y2 × …   start = good needed / yield</span>
+<span class="f">Process yield = y1 × y2 × …<br>start = good needed / yield</span>
 <ul><li><b>Utilization with demand:</b> start at the END with D; walk backward, ÷(1 − scrap) at each scrap step; steps <b class="r">BEFORE</b> a scrap step handle the bigger number. u = units × p / (m × 60).</li>
 <li><b>Max output:</b> convert each step's Cap to <b>GOOD finished units</b>: Cap × (1 − scrap) of every scrap step at or after it. Lowest = bottleneck.</li></ul>
 <p class="ex">Medals: EDGE 1·3 min, DEEP 4·10 min 20% scrap, LIGHT 2·4 min 30% redo. Need 16/hr → DEEP starts 16/0.8 = 20 → EDGE 20×3 = 60 min/60 = <b>100%</b>. Good caps: EDGE 20×0.8 = <b>16</b>, DEEP 24×0.8 = 19.2, LIGHT 120/5.2 = 23.1 → <b>16/hr × 10 h = 160</b> (HW2 Q22–23).</p>
@@ -155,7 +127,7 @@ p{margin:1px 0}
 <p class="w">Divide by the yield (don't multiply by 1 + scrap). Rework costs TIME, not units.</p>
 </div>
 
-<div class="sec"><h2>8 · OPS ↔ FINANCE · KPIs · LEAN / TPS</h2>
+<div class="sec"><h2><i>8</i> OPS ↔ FINANCE · KPIs · LEAN / TPS</h2>
 <ul>
 <li><b>Productivity gain helps most</b> when <b>capacity-constrained</b> (more output = more revenue) AND <b>high fixed / low variable cost</b> (extra revenue ≈ profit) (HW3 Q17 → D).</li>
 <li><b>KPI tree / ROIC tree:</b> break profit/ROIC into operational drivers (utilization, yield, price, cost/unit); compare levers by recomputing.</li>
@@ -168,13 +140,13 @@ p{margin:1px 0}
 <li><b>Setups:</b> Cap with batch B = B / (setup + B × p). Bigger batch → more capacity, more inventory.</li>
 </ul></div>
 
-<div class="sec"><h2>9 · WAITING LINES (customers WAIT)</h2>
+<div class="sec"><h2><i>9</i> WAITING LINES (customers WAIT)</h2>
 <p>Words: "willing to queue", "wait patiently". <b>Collect 5 numbers:</b> a, CV<sub>a</sub>, p, CV<sub>p</sub>, m.</p>
-<span class="f">a = 60 / (arrivals per hr)   CV = sd / mean</span>
-<span class="f">u = p / (a × m)        (must be &lt; 1)</span>
+<span class="f">a = 60 / (arrivals per hr)<br>CV = sd / mean</span>
+<span class="f">u = p / (a × m)<br>(must be &lt; 1)</span>
 <span class="f">Tq = (p/m) × u^(√(2(m+1)) − 1) / (1 − u) × (CVa² + CVp²)/2</span>
-<span class="f">m = 1:  Tq = p × u/(1 − u) × (CVa² + CVp²)/2</span>
-<span class="f">Iq = Tq / a   T = Tq + p   Ip = p/a   I = Iq + Ip</span>
+<span class="f">m = 1:<br>Tq = p × u/(1 − u) × (CVa² + CVp²)/2</span>
+<span class="f">Iq = Tq / a<br>T = Tq + p<br>Ip = p/a<br>I = Iq + Ip</span>
 <table><tr><th>m</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><th>√(2(m+1))−1</th><td>1</td><td>1.449</td><td>1.828</td><td>2.162</td><td>2.464</td><td>2.742</td></tr></table>
 <p class="ex">Bike Bar: a 4.5 (sd 2 → CV<sub>a</sub> 0.444), p exactly 18 (CV<sub>p</sub> 0), m 5 → u = 18/22.5 = <b>80%</b>; Tq = 3.6 × 0.8<sup>2.464</sup>/0.2 × 0.0988 = <b>1.03 min</b>. 6 stands: u 0.667 → Tq 0.29 → −71% → <b>"more than 20%"</b> (HW2 Q24–26).</p>
 <p class="ex">Ben Franklin m 1: a 5 (CV 1), p 2 (sd 3 → CV 1.5), u 0.4 → Tq = 2 × 0.667 × 1.625 = 2.17 → <b>Iq = 0.43</b> (HW2 Q27).</p>
@@ -184,12 +156,12 @@ p{margin:1px 0}
 <p class="w">CV = sd ÷ MEAN (not sd). Square the CVs. "Exactly" → CV = 0. Use p/m, exponent with m+1. Iq = Tq/a (not /p). "Wait before service" = Tq, not T. When you add a server, recompute u, exponent AND p/m.</p>
 </div>
 
-<div class="sec"><h2>10 · LOSS SYSTEMS (customers WALK AWAY)</h2>
+<div class="sec"><h2><i>10</i> LOSS SYSTEMS (customers WALK AWAY)</h2>
 <p>Words: "walks away", "not willing to wait", "busy signal → sale lost". <b>No queue.</b></p>
-<span class="f">r = p / a  →  P_m(r) from the Erlang loss table (row r, column m)</span>
-<span class="f">P_m(r) = (r^m/m!) / (1 + r + r²/2! + … + r^m/m!)   m = 1: r/(1 + r)</span>
-<span class="f">arrivals/hr = 60/a  lost = arrivals × P  served = arrivals × (1 − P)</span>
-<span class="f">u = served × p / (m × 60)   IU = D / (m × 60/p) (ignores losses)</span>
+<span class="f">r = p / a  → look up P_m(r) in Erlang table (row r, col m)</span>
+<span class="f">P_m(r) = (r^m/m!) / (1 + r + r²/2! + … + r^m/m!)<br>m = 1: r/(1 + r)</span>
+<span class="f">arrivals/hr = 60/a<br>lost = arrivals × P<br>served = arrivals × (1 − P)</span>
+<span class="f">u = served × p / (m × 60)<br>IU = D / (m × 60/p) (ignores losses)</span>
 <table><tr><th>r \ m</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
 <tr><th>0.4</th><td>.2857</td><td>.0541</td><td>.0072</td><td>.0007</td><td>.0001</td></tr>
 <tr><th>1.0</th><td>.5000</td><td>.2000</td><td>.0625</td><td>.0154</td><td>.0031</td></tr>
@@ -203,9 +175,9 @@ p{margin:1px 0}
 <p class="w">r = p/a (not a/p). u uses SERVED customers. Standard deviations do NOT matter in loss systems (HW3 Q32 → "the same"). "How many servers for ≥ X served": try m = 1, 2, 3… and stop at the first with served ≥ X.</p>
 </div>
 
-<div class="sec"><h2>11 · QUALITY: CAPABILITY · % DEFECTIVE · REQUIRED σ</h2>
-<span class="f">Cp = (USL − LSL) / (6σ)   Cpk = min(USL − μ, μ − LSL) / (3σ)</span>
-<span class="f">z = (USL − μ)/σ   one tail = 1 − Φ(z)   P(defect) = 2 × one tail (centered)</span>
+<div class="sec"><h2><i>11</i> QUALITY: CAPABILITY · % DEFECTIVE · REQUIRED σ</h2>
+<span class="f">Cp = (USL − LSL) / (6σ)<br>Cpk = min(USL − μ, μ − LSL) / (3σ)</span>
+<span class="f">z = (USL − μ)/σ<br>one tail = 1 − Φ(z)<br>P(defect) = 2 × one tail (centered)</span>
 <span class="f">make = good needed / (1 − P(defect))</span>
 <span class="f">required σ: target ÷ 2 → z = NORM.S.INV(1 − tail) → σ = (USL − μ)/z</span>
 <table><tr><th>z (σ to limit)</th><td>1</td><td>1.5</td><td>2</td><td>2.5</td><td>3</td><td>6</td></tr>
@@ -218,14 +190,6 @@ p{margin:1px 0}
 <p class="w">Cp uses 6σ, Cpk 3σ. Two-sided specs = two tails (halve when going backward). "per 10,000" → ÷10,000. Divide by yield.</p>
 </div>
 
-<div class="sec"><h2>12 · EXAM-DAY CHECKLIST</h2>
-<ul><li>Underline: workers m, times p, rates, %, "exactly", "wait" vs "walk away", "starting empty", "integer".</li>
-<li>Units: /min vs /hr (×60); answer in the box's unit; % vs decimal (0–1).</li>
-<li>Is demand &lt; capacity? → R = D (changes u, CT, cost, ALU).</li>
-<li>Mix → highest IU. Yield → work backward, divide.</li>
-<li>Keep 3–4 decimals until the end; "round up" only if asked (TM, integer canvases).</li>
-<li>Multiple choice concept: re-derive with a tiny number example.</li>
-<li>Never leave a blank (no penalty for wrong answers).</li></ul>
-</div>
+
 </div>
 </body></html>
