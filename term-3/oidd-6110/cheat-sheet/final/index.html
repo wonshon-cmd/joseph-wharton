@@ -169,7 +169,7 @@ p{margin:2px 0}
 <span class="f">r = p / a  → look up P_m(r) in Erlang table (row r, col m)<span class="k"><b>r</b> offered load (how many servers the demand would keep busy) · <b>P<sub>m</sub>(r)</b> prob. all m servers busy = fraction LOST</span></span>
 <span class="f">P_m(r) = (r^m/m!) / (1 + r + r²/2! + … + r^m/m!)<br>m = 1: r/(1 + r)</span>
 <span class="f">arrivals/hr = 60/a<br>lost = arrivals × P<br>served = arrivals × (1 − P)</span>
-<span class="f">u = served × p / (m × 60)<br>IU = D / (m × 60/p) (ignores losses)<span class="k"><b>u</b> utilization (only served customers) · <b>IU</b> implied utilization (all demand) · <b>D</b> demand per hr</span></span>
+<span class="f">u = served × p / (m × 60)<br>IU = D / (m × 60/p) (uses ALL demand, lost calls included)<span class="k"><b>u</b> utilization (only served customers) · <b>IU</b> implied utilization (all demand) · <b>D</b> demand per hr</span></span>
 <table><tr><th>r \ m</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
 <tr><th>0.4</th><td>.2857</td><td>.0541</td><td>.0072</td><td>.0007</td><td>.0001</td></tr>
 <tr><th>1.0</th><td>.5000</td><td>.2000</td><td>.0625</td><td>.0154</td><td>.0031</td></tr>
