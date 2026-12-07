@@ -135,11 +135,18 @@ function home(){lastScreen="home";topbar();const s=stats();const ph=S.ph.p;
   $("#go").onclick=()=>ask1();$("#skip").onclick=()=>{S.ph=S.ph.p<3?{p:3,i:0}:{p:1,i:0};save();home();};$("#weakB").onclick=()=>drillWrong();}
 function drillWrong(){const w=BANK.filter(x=>{const r=S.it[x.id];return r&&r.s&&r.k===0;});if(!w.length){toast("NOTHING TO FIX 🎉");return;}show(w[Math.floor(Math.random()*w.length)]);}
 function ask1(){chain=0;show(nextItem());}
+// where to look on the 4-page cheat sheet
+function csRefs(it){const C=window.CS;if(!C)return[];let r=C.map[it.id];
+  if(!r&&it.topic){const m=BANK.find(x=>x.topic===it.topic&&C.map[x.id]);if(m)r=C.map[m.id];}
+  if(!r&&it.lec){const re=new RegExp("\\(L[^)]*\\b"+it.lec+"\\b");const i=C.box.findIndex(b=>re.test(b[1]));if(i>=0)r=[i+1];}
+  return r||[];}
+function csHTML(it){const r=csRefs(it);if(!r.length)return"";
+  return `<div class="cs">📄 CHEAT SHEET: `+r.map(n=>{const b=window.CS.box[n-1];return `<a href="cheat-sheet.pdf#page=${b[0]}" target="_blank" rel="noopener"><b>p.${b[0]} · #${n}</b> ${esc(b[1])}</a>`;}).join(" ")+`</div>`;}
 function srcTag(it){if(it._fu)return`<span class="tag red">FOLLOW-UP ${chain}</span>`;if(it.src==="sample")return`<span class="tag yel">2025 SAMPLE FINAL Q${+it.id.slice(4)}</span>`;if(it.src==="review")return`<span class="tag">REVIEW KEY · ${esc(it.id.slice(2))}</span>`;return"";}
 function show(it){if(!it)return home();cur=it;lastScreen="q";topbar();const r=S.it[it.id];
   const lecT=it.lec===17?"L17/18":"L"+it.lec;const typ=it.type==="es"?"SHORT ESSAY":it.type==="ma"?"SELECT ALL THAT APPLY":"MULTIPLE CHOICE";
   let h=`<div class="card" id="card"><div class="tags">${srcTag(it)}<span class="tag">${lecT}</span><span class="tag">${typ}</span>${r&&r.s&&r.k===0?'<span class="tag red">MISSED BEFORE</span>':""}</div>
-  <div class="qt">${esc(it.q)}</div>${figHTML(it.fig,givesAway(it))}`;
+  ${csHTML(it)}<div class="qt">${esc(it.q)}</div>${figHTML(it.fig,givesAway(it))}`;
   if(it.type==="es")h+=`<textarea id="ans" placeholder="Write your answer: what shifts, which way, why, and the outcome (output gap, inflation, rates…)."></textarea><button class="big" id="sub">${aiKey()?"GRADE MY ANSWER":"SHOW KEY & SELF-GRADE"}</button>`;
   else{h+=`<div class="opts">${it.options.map((o,i)=>`<button class="opt" data-i="${i}"><span class="L">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;if(it.type==="ma")h+=`<button class="big" id="sub">SUBMIT</button>`;}
   h+=`<div id="res"></div></div><div class="hint">${it._fu?"Get this one right to lock in the idea.":"Tip: decide before you look at the options."}</div>`;
