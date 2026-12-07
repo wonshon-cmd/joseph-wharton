@@ -205,6 +205,6 @@ let sx=null,sy=null;document.addEventListener("touchstart",e=>{sx=e.touches[0].c
 document.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(dx<-70&&Math.abs(dy)<60){const n=$("#nx");if(n)n.click();}},{passive:true});
 document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT")return;if(e.key==="Enter"){const n=$("#nx");if(n)n.click();}else if(lastScreen==="q"&&/^[a-d]$/i.test(e.key)&&cur&&cur.type==="mc"){const b=app.querySelector(`.opt[data-i="${"abcd".indexOf(e.key.toLowerCase())}"]`);if(b&&!b.disabled)b.click();}});
 window.addEventListener("storage",e=>{if(e.key===KEY){load();if(lastScreen==="home")home();}});
-window.TESTSWIPE={BANK,S:()=>S};
+window.TESTSWIPE={BANK,S:()=>S,show};
 home();
 })();

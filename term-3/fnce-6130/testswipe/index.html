@@ -44,7 +44,8 @@ button{font:inherit;cursor:pointer}
 .fig{margin:14px 0;border:2px solid #000;border-radius:10px;padding:8px;overflow-x:auto}
 .fig img{display:block;width:100%;height:auto}
 .fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
-.fig .multi{display:flex;gap:6px}.fig .multi>div{flex:1;min-width:180px}
+.fig .multi{display:flex;gap:6px}.fig .multi>div{flex:1 1 0;min-width:0}.fig .multi svg{width:100%}
+@media (max-width:600px){.fig .multi{flex-direction:column}.fig .multi svg{max-width:340px}}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:3px solid #000;background:#fff;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15.5px;line-height:1.4;color:#000}
 .opt .L{flex:0 0 28px;height:28px;border:2px solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
