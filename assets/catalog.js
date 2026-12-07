@@ -20,6 +20,7 @@ window.CATALOG = {
           color: "#6b3fa0",
           status: "Final exam: Fri Dec 11 (comprehensive, focus on L11–20)",
           items: [
+            { icon: "🟥", title: "TESTSWIPE", href: "testswipe/", desc: "ALL-INCLUSIVE final drill, one question at a time on a clean white screen: the 2025 sample final first (with its graphs), then every review essay, then deep mode mixing multiple choice + short essays from all 20 lectures (~80% L11–20, ~20% L1–10). Remembers what you got right/wrong and brings your misses back; AI (your Claude key) grades essays and writes follow-up questions until you get it.", primary: true, extra: [{ label: "⬇ 4-page cheat sheet", href: "testswipe/cheat-sheet.pdf" }] },
             { icon: "✍️", title: "Final Practice: Essay Questions", href: "final-review/", desc: "All the professor's final review questions for L11–L20, one lecture per tab: write your answer, check your numbers, reveal the answer key, tick the points you covered for a score, and see which cheat-sheet box (F01–F32) to use. ⏱ Exam mode with timer and 🎯 weak spots.", primary: true }
           ]
         },
