@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>FNCE 6130 Final Practice</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mut:#5d6670;--line:#dde1e6;--acc:#6b3fa0;--acc2:#efe8f8;--ok:#1d7a3e;--okb:#e6f4ea;--bad:#b3261e;--badb:#fbe9e7;--warn:#8a5a00;--warnb:#fff4dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--ink:#e8eaed;--mut:#a0a8b2;--line:#323741;--acc:#b892ec;--acc2:#2b2340;--ok:#6fd08f;--okb:#183223;--bad:#ff8a80;--badb:#3a1d1b;--warn:#f0c060;--warnb:#3a2f14}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1d2026;--ink:#e8eaed;--mut:#a0a8b2;--line:#323741;--acc:#b892ec;--acc2:#2b2340;--ok:#6fd08f;--okb:#183223;--bad:#ff8a80;--badb:#3a1d1b;--warn:#f0c060;--warnb:#3a2f14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.in{max-width:900px;margin:0 auto;padding:10px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;flex:1;min-width:200px}
+.top a.back{font-size:13px;text-decoration:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab small{opacity:.75}
+main{max-width:900px;margin:0 auto;padding:16px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.intro h2{margin:0 0 6px;font-size:18px}
+.intro ol{margin:6px 0 0;padding-left:20px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.lcard:hover{border-color:var(--acc)}
+.lcard b{display:block}.lcard .m{font-size:13px;color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.qh h3{margin:0;font-size:16px}
+.stem{white-space:pre-line;margin:6px 0 4px}
+.part{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.pq{font-weight:600;white-space:pre-line}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--ink);margin-top:8px;resize:vertical}
+.nums{display:grid;gap:6px;margin-top:8px}
+.num{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.num label{flex:1;min-width:180px}
+.num input{width:120px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;background:var(--bg);color:var(--ink)}
+.num .r{font-size:13px;min-width:70px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button.b{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+button.b.ghost{background:transparent;color:var(--acc)}
+.key{margin-top:10px;background:var(--acc2);border-radius:10px;padding:10px 12px}
+.key h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--acc)}
+.key .ans{white-space:pre-line}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.chip{font-size:12px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:2px 8px;background:var(--card)}
+.trap{margin-top:8px;background:var(--warnb);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:14px}
+.chk{margin-top:10px}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px;cursor:pointer}
+.chk input{margin-top:4px}
+.score{font-size:13px;font-weight:600;margin-top:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.badge{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--line);color:var(--mut)}
+.badge.ok{background:var(--okb);color:var(--ok)}.badge.bad{background:var(--badb);color:var(--bad)}.badge.mid{background:var(--warnb);color:var(--warn)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.small{font-size:13px;color:var(--mut)}
+@media (max-width:520px){main{padding:12px}.q{padding:12px}.num input{width:100%}}
+</style></head><body>
+<header><div class="in">
+ <div class="top"><a class="back" href="../">← FNCE 6130</a><h1>Final Exam Practice · Essay Questions (L11–L20)</h1><span id="timer" class="timer"></span></div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main id="main"></main>
+<script src="data.js?v=20261207a"></script>
+<script src="../../../assets/sync.js?v=20261207a"></script>
+<script>
+(function(){
+"use strict";
+const KEY="fnce6130_final_v1";
+const BOX={F01:"Recession / gap / Okun",F02:"Housing / financial crisis",F03:"Leverage / run",F04:"Four recessions",F05:"Model / rates",F06:"Shocks / shift",F07:"Targets / dynamics",F08:"Zero lower bound",F09:"Phillips curve",F10:"Credibility / inflation",F11:"Taylor / rule vs discretion",F12:"Great Inflation",F13:"Fed / IOR / FOMC",F14:"Money / multiplier",F15:"Bond yields",F16:"Term premium / news",F17:"Fiscal multiplier",F18:"When stimulus helps",F19:"COVID / policy / soft landing",F20:"Mester / five policy",F21:"Budget / taxes / CBO",F22:"Debt / one-year recipe",F23:"Debt / sustainability",F24:"Inflate / default / who pays",F25:"Trade / migration",F26:"Tariff / incidence / DWL",F27:"Saving / trade / capital flows",F28:"Trade essay cues",F29:"Exchange quotes / PPP",F30:"UIP / rate news",F31:"Peg / trilemma",F32:"Currency crises / euro / Swiss",M01:"GDP / accounting",M02:"Real GDP / inflation",M03:"Growth / PPP",M04:"Production / MPK",M05:"Solow",M06:"Romer / ideas",M07:"Labor rates",M08:"Labor shifts / tax",M09:"Break-even jobs",M10:"Power / labor share",M11:"AI / aging",M12:"GDP news / tariffs"};
+const L=(window.FINAL&&window.FINAL.lectures)||[];
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.a=S.a||{};S.c=S.c||{};S.n=S.n||{};S.r=S.r||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pid=(l,q,p)=>l.id+"-"+q.n+(p.id?p.id:"");
+// a part is "done" once the key was revealed and checklist touched; score = share of points ticked (+ numeric correctness)
+function partScore(l,q,p){const id=pid(l,q,p);if(!S.r[id])return null;let tot=0,got=0;const pts=p.points||[];const c=S.c[id]||[];pts.forEach((_,i)=>{tot++;if(c[i])got++;});(p.nums||[]).forEach((x,i)=>{tot++;if(numOk(x,(S.n[id]||{})[i]))got++;});return tot?got/tot:1;}
+function numOk(x,v){if(v==null||v==="")return false;const f=parseFloat(String(v).replace(/[,$%\s]/g,"").replace("−","-"));if(isNaN(f))return false;return Math.abs(f-x.value)<=(x.tol!=null?x.tol:Math.max(Math.abs(x.value)*0.015,0.05));}
+function lstats(l){let n=0,d=0,sc=0;l.questions.forEach(q=>q.parts.forEach(p=>{n++;const s=partScore(l,q,p);if(s!=null){d++;sc+=s;}}));return{n,d,avg:d?sc/d:0};}
+let view=location.hash.slice(1)||"home",timerH=null,timerEnd=0;
+
+function tabs(){const t=document.getElementById("tabs");let h=`<button class="tab${view==="home"?" on":""}" data-v="home">🏠 Overview</button>`;
+ L.forEach(l=>{const s=lstats(l);h+=`<button class="tab${view===l.id?" on":""}" data-v="${l.id}">${l.id==="L17"?"L17/18":l.id} <small>${s.d}/${s.n}</small></button>`;});
+ h+=`<button class="tab${view==="exam"?" on":""}" data-v="exam">⏱ Exam mode</button><button class="tab${view==="weak"?" on":""}" data-v="weak">🎯 Weak spots</button>`;
+ t.innerHTML=h;t.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v));const on=t.querySelector(".on");if(on)on.scrollIntoView({inline:"nearest",block:"nearest"});}
+function go(v){view=v;history.replaceState(null,"","#"+v);if(v!=="exam")stopTimer();render();window.scrollTo(0,0);}
+
+function home(){let tn=0,td=0;L.forEach(l=>{const s=lstats(l);tn+=s.n;td+=s.d;});
+ let h=`<div class="intro"><h2>How to practice</h2><ol>
+ <li><b>Write first.</b> Try each part in the box: a short outline is enough (the exam wants the logic: what shifts, which way, why).</li>
+ <li><b>Numbers:</b> type your results and press <b>Check</b> (✓ within rounding).</li>
+ <li><b>Reveal the answer key</b> (the professor-reviewed key) and tick each point you covered: that's your score.</li>
+ <li>The purple chips tell you which <b>box of your cheat sheet</b> (F01–F32) to use.</li>
+ <li><b>⏱ Exam mode</b> gives a random question with a timer; <b>🎯 Weak spots</b> collects parts under 60%.</li></ol>
+ <div class="bar"><i style="width:${tn?td/tn*100:0}%"></i></div><div class="small">${td} of ${tn} parts practiced · saved on this device${window.JWSync?" and synced":""}</div></div><div class="grid">`;
+ L.forEach(l=>{const s=lstats(l);h+=`<div class="lcard" data-v="${l.id}"><b>${l.id==="L17"?"L17/18":l.id} · ${esc(l.title)}</b><span class="m">${l.questions.length} questions · ${s.n} parts · done ${s.d}${s.d?` · avg ${Math.round(s.avg*100)}%`:""}</span><div class="bar"><i style="width:${s.n?s.d/s.n*100:0}%"></i></div></div>`;});
+ return h+`</div><p class="small" style="margin-top:14px">Source: FNCE 6130 Final Exam Review (Prof. Kurmann, Fall 2026). The exam (Fri Dec 11) is comprehensive but focuses on L11–20; L17/18 (Mester) is tested only at the big-picture level.</p>`;}
+
+function partHTML(l,q,p,examMode){const id=pid(l,q,p);const rev=!!S.r[id];const s=partScore(l,q,p);
+ let h=`<div class="part" data-id="${id}">`;
+ if(p.q)h+=`<div class="pq">(${esc(p.id)}) ${esc(p.q)}</div>`;
+ h+=`<textarea data-a="${id}" placeholder="Your answer (outline is fine)">${esc(S.a[id]||"")}</textarea>`;
+ if(p.nums&&p.nums.length){h+=`<div class="nums">`;p.nums.forEach((x,i)=>{const v=(S.n[id]||{})[i];const shown=v!=null&&v!=="";h+=`<div class="num"><label>${esc(x.label)}</label><input inputmode="decimal" data-n="${id}" data-i="${i}" value="${esc(v==null?"":v)}"><span class="r" data-r="${id}-${i}">${shown&&(rev||S.chk&&S.chk[id])?(numOk(x,v)?'<span class="ok">✓</span>':'<span class="bad">✗</span>'+(rev?` key: ${x.value}`:"")):""}</span></div>`;});h+=`</div>`;}
+ h+=`<div class="btns">`;if(p.nums&&p.nums.length)h+=`<button class="b ghost" data-check="${id}">Check numbers</button>`;
+ h+=`<button class="b${rev?" ghost":""}" data-rev="${id}">${rev?"Hide answer key":"Show answer key"}</button></div>`;
+ if(rev){h+=`<div class="key"><h4>Answer key</h4><div class="ans">${esc(p.answer)}</div>`;
+  if(p.sheet&&p.sheet.length)h+=`<div class="chips">📄 Cheat sheet: ${p.sheet.map(c=>`<span class="chip">${esc(c)} ${esc(BOX[c]||"")}</span>`).join("")}</div>`;
+  if(p.trap)h+=`<div class="trap">⚠ ${esc(p.trap)}</div>`;
+  if(p.points&&p.points.length){const c=S.c[id]||[];h+=`<div class="chk"><b style="font-size:13px">Tick what your answer covered:</b>`;p.points.forEach((pt,i)=>{h+=`<label><input type="checkbox" data-c="${id}" data-i="${i}"${c[i]?" checked":""}> ${esc(pt)}</label>`;});h+=`</div>`;}
+  h+=`<div class="score" data-s="${id}">${scoreTxt(s)}</div></div>`;}
+ return h+`</div>`;}
+function scoreTxt(s){if(s==null)return"";const p=Math.round(s*100);return`<span class="${p>=60?"ok":"bad"}">Your score: ${p}%</span>`;}
+function qHTML(l,q,examMode){let n=0,d=0,sc=0;q.parts.forEach(p=>{n++;const s=partScore(l,q,p);if(s!=null){d++;sc+=s;}});
+ const badge=d?`<span class="badge ${sc/d>=.8?"ok":sc/d>=.6?"mid":"bad"}">${Math.round(sc/d*100)}% · ${d}/${n}</span>`:`<span class="badge">${n} part${n>1?"s":""}</span>`;
+ let h=`<div class="q" id="q-${l.id}-${q.n}"><div class="qh"><h3>${l.id==="L17"?"L17/18":l.id} · Question ${q.n}</h3>${badge}</div>`;
+ if(q.stem)h+=`<div class="stem">${esc(q.stem)}</div>`;
+ q.parts.forEach(p=>h+=partHTML(l,q,p,examMode));return h+`</div>`;}
+function lecture(id){const l=L.find(x=>x.id===id);if(!l)return home();const s=lstats(l);
+ let h=`<div class="intro"><h2>${l.id==="L17"?"Lectures 17/18":"Lecture "+l.id.slice(1)}: ${esc(l.title)}</h2><div class="bar"><i style="width:${s.n?s.d/s.n*100:0}%"></i></div><div class="small">${s.d}/${s.n} parts done${s.d?` · average ${Math.round(s.avg*100)}%`:""}</div></div>`;
+ l.questions.forEach(q=>h+=qHTML(l,q));
+ const i=L.indexOf(l);h+=`<div class="btns">${i>0?`<button class="b ghost" data-go="${L[i-1].id}">← ${L[i-1].id}</button>`:""}${i<L.length-1?`<button class="b" data-go="${L[i+1].id}">${L[i+1].id} →</button>`:""}</div>`;return h;}
+function exam(){if(!S.ex){return `<div class="intro"><h2>⏱ Exam mode</h2><p>Get a random essay question, as on the exam. Write your full answer before revealing the key. Pick a time budget:</p><div class="btns"><button class="b" data-ex="10">10 min</button><button class="b" data-ex="15">15 min</button><button class="b" data-ex="20">20 min</button><button class="b ghost" data-ex="0">No timer</button></div><p class="small">Prefers questions you haven't done yet.</p></div>`;}
+ const l=L.find(x=>x.id===S.ex.l),q=l&&l.questions.find(x=>x.n===S.ex.q);if(!q){S.ex=null;save();return exam();}
+ return qHTML(l,q,true)+`<div class="btns"><button class="b" data-ex="next">Next random question</button><button class="b ghost" data-ex="stop">Stop</button></div>`;}
+function pickQ(){const all=[];L.forEach(l=>l.questions.forEach(q=>{const fresh=q.parts.every(p=>!S.r[pid(l,q,p)]);all.push({l:l.id,q:q.n,w:fresh?3:1});}));let t=all.reduce((a,x)=>a+x.w,0)*Math.random();for(const x of all){t-=x.w;if(t<=0)return{l:x.l,q:x.q};}return all[0];}
+function weak(){let h=`<div class="intro"><h2>🎯 Weak spots</h2><p class="small">Parts you scored under 60% after revealing the key. Re-write them; once you tick enough points they leave this list.</p></div>`;let any=false;
+ L.forEach(l=>l.questions.forEach(q=>{const bad=q.parts.filter(p=>{const s=partScore(l,q,p);return s!=null&&s<0.6;});if(bad.length){any=true;h+=qHTML(l,{n:q.n,stem:q.stem,parts:bad});}}));
+ return any?h:h+`<div class="empty">Nothing here yet. Practice some questions first, or great job!</div>`;}
+function startTimer(min){stopTimer();if(!min)return;timerEnd=Date.now()+min*60000;const el=document.getElementById("timer");const tick=()=>{const r=Math.max(0,timerEnd-Date.now());const m=Math.floor(r/60000),s=Math.floor(r%60000/1000);el.textContent="⏱ "+m+":"+String(s).padStart(2,"0");el.style.color=r<60000?"var(--bad)":"";if(!r){stopTimer(true);}};tick();timerH=setInterval(tick,1000);}
+function stopTimer(done){if(timerH)clearInterval(timerH);timerH=null;const el=document.getElementById("timer");if(el)el.textContent=done?"⏱ time's up":"";}
+
+function render(){tabs();const m=document.getElementById("main");
+ m.innerHTML=view==="home"?home():view==="exam"?exam():view==="weak"?weak():lecture(view);bind(m);}
+function bind(m){
+ m.querySelectorAll(".lcard,[data-go]").forEach(e=>e.onclick=()=>go(e.dataset.v||e.dataset.go));
+ m.querySelectorAll("textarea[data-a]").forEach(t=>t.oninput=()=>{S.a[t.dataset.a]=t.value;save();});
+ m.querySelectorAll("input[data-n]").forEach(t=>t.oninput=()=>{const id=t.dataset.n;S.n[id]=S.n[id]||{};S.n[id][t.dataset.i]=t.value;save();});
+ m.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{S.chk=S.chk||{};S.chk[b.dataset.check]=1;save();rerenderPart(b.dataset.check);});
+ m.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{const id=b.dataset.rev;if(S.r[id])delete S.r[id];else S.r[id]=Date.now();save();rerenderPart(id);tabs();});
+ m.querySelectorAll("input[data-c]").forEach(c=>c.onchange=()=>{const id=c.dataset.c;S.c[id]=S.c[id]||[];S.c[id][+c.dataset.i]=c.checked;save();const f=findPart(id);if(f){const el=m.querySelector(`[data-s="${id}"]`);if(el)el.innerHTML=scoreTxt(partScore(f.l,f.q,f.p));}tabs();});
+ m.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex;if(v==="stop"){S.ex=null;save();stopTimer();render();return;}if(v==="next"){S.ex=Object.assign(pickQ(),{min:S.ex?S.ex.min:0});save();startTimer(S.ex.min);render();window.scrollTo(0,0);return;}S.ex=Object.assign(pickQ(),{min:+v});save();startTimer(+v);render();});}
+function findPart(id){for(const l of L)for(const q of l.questions)for(const p of q.parts)if(pid(l,q,p)===id)return{l,q,p};return null;}
+function rerenderPart(id){const f=findPart(id);const el=document.querySelector(`.part[data-id="${id}"]`);if(!f||!el)return;const tmp=document.createElement("div");tmp.innerHTML=partHTML(f.l,f.q,f.p);const nw=tmp.firstChild;el.replaceWith(nw);bind(nw);}
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1)||"home";if(v!==view){view=v;render();}});
+window.addEventListener("storage",e=>{if(e.key===KEY){try{const n=JSON.parse(e.newValue);if(n){S=n;S.a=S.a||{};S.c=S.c||{};S.n=S.n||{};S.r=S.r||{};}}catch(x){}}});
+if(!L.length){document.getElementById("main").innerHTML='<div class="empty">Questions failed to load.</div>';return;}
+render();
+})();
+</script>
+</body></html>

@@ -13,6 +13,17 @@ window.CATALOG = {
       when: "Fall 2026",
       courses: [
         {
+          code: "FNCE 6130",
+          slug: "fnce-6130",
+          title: "Macroeconomics and the Global Economy",
+          prof: "Prof. André Kurmann",
+          color: "#6b3fa0",
+          status: "Final exam: Fri Dec 11 (comprehensive, focus on L11–20)",
+          items: [
+            { icon: "✍️", title: "Final Practice: Essay Questions", href: "final-review/", desc: "All the professor's final review questions for L11–L20, one lecture per tab: write your answer, check your numbers, reveal the answer key, tick the points you covered for a score, and see which cheat-sheet box (F01–F32) to use. ⏱ Exam mode with timer and 🎯 weak spots.", primary: true }
+          ]
+        },
+        {
           code: "MKTG 6110",
           slug: "mktg-6110",
           title: "Marketing Management",

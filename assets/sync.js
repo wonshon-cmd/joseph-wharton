@@ -17,7 +17,7 @@ const CFG={
   // localStorage keys to sync, with how to merge them:
   //  "history" = practice-app records: union of every attempt from every device
   //  "lww"     = whole value, newest edit wins
-  keys:{"mktg6110_site_v1":"history","mktg6110_prep_v1":"lww","oidd6110_learn_v1":"history","oidd6140_v1":"lww"}};
+  keys:{"mktg6110_site_v1":"history","mktg6110_prep_v1":"lww","oidd6110_learn_v1":"history","oidd6140_v1":"lww","fnce6130_final_v1":"lww"}};
 const SK="jw_sync", MK="jw_meta";
 // offline support: register the site-wide service worker (sw.js at the site root)
 try{if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>{navigator.serviceWorker.register(BASE_SW()+"sw.js").catch(()=>{});});}}catch(e){}
