@@ -386,7 +386,8 @@ window.FINAL = {
         "Breaks down when premium jumps (2008) or Fed's rate is at zero"
        ],
        "sheet": [
-        "F05"
+        "F05",
+        "F33"
        ]
       },
       {
@@ -400,7 +401,8 @@ window.FINAL = {
         "Micro reasons fail: no cheaper goods to switch to; sellers' incomes rise too"
        ],
        "sheet": [
-        "F05"
+        "F05",
+        "F33"
        ],
        "trap": "Explaining the AD slope with substitution to cheaper goods, as for a single good."
       }
