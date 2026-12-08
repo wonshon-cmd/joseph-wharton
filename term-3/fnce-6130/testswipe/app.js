@@ -130,18 +130,18 @@ function home(){lastScreen="home";topbar();const s=stats();const ph=S.ph.p;
   <div class="phase"><b>YOUR PATH</b><div class="st"><span class="${ph===1?"on":"done"}">1 · 2025 SAMPLE FINAL (${Math.min(S.ph.p>1?SAMPLE.length:S.ph.i,SAMPLE.length)}/${SAMPLE.length})</span><span class="${ph===2?"on":ph>2?"done":""}">2 · REVIEW ESSAYS (${ph>2?REVIEW.length:ph===2?S.ph.i:0}/${REVIEW.length})</span><span class="${ph===3?"on":""}">3 · DEEP MODE: MIX, WRONGS FIRST</span></div>
   <div class="small" style="margin-top:8px">Deep mode: ~80% Lectures 11–20, ~20% Lectures 1–10 · sample-exam questions weighted 3× · anything you missed comes back until you get it right twice.</div></div>
   <div class="row"><button class="big out" id="skip">${ph<3?"JUMP TO DEEP MODE":"RESTART PATH"}</button><button class="big out" id="weakB">DRILL MY WRONGS</button></div>
-  <a class="big yel" style="text-align:center;text-decoration:none" href="cheat-sheet.pdf" download>⬇ 4-PAGE CHEAT SHEET (PDF)</a>
+  <a class="big yel" style="text-align:center;text-decoration:none" href="cheat-sheet-v3.pdf" target="_blank" rel="noopener">📄 MY CHEAT SHEET (v3)</a>
   <div class="hint">${aiKey()?"AI grading + follow-ups: ON":"AI is OFF (multiple choice still graded instantly). Tap ⚙ AI to add your key."} · Swipe left or press Enter for the next question.</div>`;
   $("#go").onclick=()=>ask1();$("#skip").onclick=()=>{S.ph=S.ph.p<3?{p:3,i:0}:{p:1,i:0};save();home();};$("#weakB").onclick=()=>drillWrong();}
 function drillWrong(){const w=BANK.filter(x=>{const r=S.it[x.id];return r&&r.s&&r.k===0;});if(!w.length){toast("NOTHING TO FIX 🎉");return;}show(w[Math.floor(Math.random()*w.length)]);}
 function ask1(){chain=0;show(nextItem());}
 // where to look on the 4-page cheat sheet
 function csRefs(it){const C=window.CS;if(!C)return[];let r=C.map[it.id];
+  if(!r&&it.sheet&&it.sheet.length)r=it.sheet;
   if(!r&&it.topic){const m=BANK.find(x=>x.topic===it.topic&&C.map[x.id]);if(m)r=C.map[m.id];}
-  if(!r&&it.lec){const re=new RegExp("\\(L[^)]*\\b"+it.lec+"\\b");const i=C.box.findIndex(b=>re.test(b[1]));if(i>=0)r=[i+1];}
-  return r||[];}
-function csHTML(it){const r=csRefs(it);if(!r.length)return"";
-  return `<div class="cs">📄 CHEAT SHEET: `+r.map(n=>{const b=window.CS.box[n-1];return `<a href="cheat-sheet.pdf#page=${b[0]}" target="_blank" rel="noopener"><b>p.${b[0]} · #${n}</b> ${esc(b[1])}</a>`;}).join(" ")+`</div>`;}
+  return (r||[]).filter(c=>C.box[c]);}
+function csHTML(it){const r=csRefs(it);if(!r.length)return"";const C=window.CS;
+  return `<div class="cs">📄 CHEAT SHEET: `+r.map(c=>{const b=C.box[c];return `<a href="${C.pdf}#page=${b[0]}" target="_blank" rel="noopener"><b>${c}</b> ${esc(b[1])} <span class="small">(p.${b[0]})</span></a>`;}).join(" ")+`</div>`;}
 function srcTag(it){if(it._fu)return`<span class="tag red">FOLLOW-UP ${chain}</span>`;if(it.src==="sample")return`<span class="tag yel">2025 SAMPLE FINAL Q${+it.id.slice(4)}</span>`;if(it.src==="review")return`<span class="tag">REVIEW KEY · ${esc(it.id.slice(2))}</span>`;return"";}
 function show(it){if(!it)return home();cur=it;lastScreen="q";topbar();const r=S.it[it.id];
   const lecT=it.lec===17?"L17/18":"L"+it.lec;const typ=it.type==="es"?"SHORT ESSAY":it.type==="ma"?"SELECT ALL THAT APPLY":"MULTIPLE CHOICE";

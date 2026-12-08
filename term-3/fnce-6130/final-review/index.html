@@ -108,7 +108,7 @@ function partHTML(l,q,p,examMode){const id=pid(l,q,p);const rev=!!S.r[id];const 
  h+=`<div class="btns">`;if(p.nums&&p.nums.length)h+=`<button class="b ghost" data-check="${id}">Check numbers</button>`;
  h+=`<button class="b${rev?" ghost":""}" data-rev="${id}">${rev?"Hide answer key":"Show answer key"}</button></div>`;
  if(rev){h+=`<div class="key"><h4>Answer key</h4><div class="ans">${esc(p.answer)}</div>`;
-  if(p.sheet&&p.sheet.length)h+=`<div class="chips">📄 Cheat sheet: ${p.sheet.map(c=>`<span class="chip">${esc(c)} ${esc(BOX[c]||"")}</span>`).join("")}</div>`;
+  if(p.sheet&&p.sheet.length)h+=`<div class="chips">📄 Cheat sheet: ${p.sheet.map(c=>`<a class="chip" style="text-decoration:none;color:inherit" href="../testswipe/cheat-sheet-v3.pdf#page=${c[0]==="M"?1:+c.slice(1)<=12?2:+c.slice(1)<=23?3:4}" target="_blank" rel="noopener">${esc(c)} ${esc(BOX[c]||"")} · p.${c[0]==="M"?1:+c.slice(1)<=12?2:+c.slice(1)<=23?3:4}</a>`).join("")}</div>`;
   if(p.trap)h+=`<div class="trap">⚠ ${esc(p.trap)}</div>`;
   if(p.points&&p.points.length){const c=S.c[id]||[];h+=`<div class="chk"><b style="font-size:13px">Tick what your answer covered:</b>`;p.points.forEach((pt,i)=>{h+=`<label><input type="checkbox" data-c="${id}" data-i="${i}"${c[i]?" checked":""}> ${esc(pt)}</label>`;});h+=`</div>`;}
   h+=`<div class="score" data-s="${id}">${scoreTxt(s)}</div></div>`;}
